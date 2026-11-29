@@ -1,15 +1,19 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { CountryCode } from "libphonenumber-js";
 import { ChevronDown, Clock3, Gem, Mail, MessageCircle, Phone, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EnquiryPhoneField } from "@/components/EnquiryPhoneField";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { getPageHead } from "@/lib/seo";
 import { enquiryOptions, EnquiryUnavailableError, InvalidEnquiryPhoneError, sendEnquiry } from "@/lib/wix/enquiry";
 
 // Restore drafts saved before the form supported sending.
 const legacyDraftKey = "thoa-inquiry-draft";
+const defaultPhoneCountry = "US";
 const submissionErrors = {
   invalid: "Please complete the required fields.",
-  invalidPhone: "Enter the phone number with its country code, for example +1 813 555 0100.",
+  invalidPhone: "Enter a valid phone number for the selected country.",
   unavailable: "Online enquiries are unavailable. Please email the studio.",
   error: "We couldn’t submit your enquiry. Please try again or email the studio.",
 };
@@ -19,10 +23,13 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-export function Contact() {
+function Contact() {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const piece = typeof search["piece"] === "string" ? search["piece"] : undefined;
   const [submission, setSubmission] = useState<"idle" | "sending" | "sent" | "pending" | keyof typeof submissionErrors>("idle");
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>(defaultPhoneCountry);
+  const [enquiryType, setEnquiryType] = useState("");
+  const enquiryTypeLabel = enquiryOptions.find(({ value }) => value === enquiryType)?.label ?? "Select an enquiry type";
   const submitting = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const feedback = submission === "idle" || submission === "sending" || submission === "sent" || submission === "pending"
@@ -47,10 +54,8 @@ export function Contact() {
           field.value = field.maxLength > 0 ? value.slice(0, field.maxLength) : value;
         }
       }
-      const preference = formRef.current?.elements.namedItem("enquiryType");
-      if (preference instanceof HTMLSelectElement && draft["inquiryType"] === enquiryOptions[1]) {
-        preference.value = enquiryOptions[1];
-      }
+      const option = enquiryOptions.find(({ label, value }) => draft["inquiryType"] === label || draft["inquiryType"] === value);
+      if (option) setEnquiryType(option.value);
     } catch {
       // Browsers may block storage, and old drafts may be invalid.
     }
@@ -66,19 +71,21 @@ export function Contact() {
       name: read("name"),
       email: read("email"),
       phone: read("phone"),
-      enquiryType: read("enquiryType"),
+      enquiryType,
       vision: read("vision"),
       piece: read("piece"),
     };
-    if (!enquiry.name || !enquiry.email || !enquiry.vision || !enquiryOptions.some((option) => option === enquiry.enquiryType)) {
+    if (!enquiry.name || !enquiry.email) {
       setSubmission("invalid");
       return;
     }
     submitting.current = true;
     setSubmission("sending");
     try {
-      const result = await sendEnquiry(enquiry);
+      const result = await sendEnquiry(enquiry, phoneCountry);
       form.reset();
+      setPhoneCountry(defaultPhoneCountry);
+      setEnquiryType("");
       setSubmission(result === "confirmed" ? "sent" : "pending");
       try {
         window.localStorage.removeItem(legacyDraftKey);
@@ -122,17 +129,40 @@ export function Contact() {
           <fieldset disabled={submission === "sending"} className="mt-4 grid gap-4 md:mt-7 md:gap-6 sm:grid-cols-2">
             <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground">Your name <span aria-hidden="true" className="text-accent">*</span><input name="name" required autoComplete="name" className="input-art mt-2 max-sm:text-base md:mt-3 normal-case tracking-normal" placeholder="How shall we address you?" /></label>
             <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground">Email address <span aria-hidden="true" className="text-accent">*</span><input name="email" required type="email" autoComplete="email" className="input-art mt-2 max-sm:text-base md:mt-3 normal-case tracking-normal" placeholder="you@example.com" /></label>
-            <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground sm:col-span-2">Phone Number<input name="phone" type="tel" autoComplete="tel" aria-invalid={submission === "invalidPhone" || undefined} className="input-art mt-2 max-sm:text-base md:mt-3 normal-case tracking-normal" placeholder="+1 813 555 0100" /></label>
-            <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground sm:col-span-2">
-              Enquiry type
-              <span className="relative mt-2 block md:mt-3">
-                <select name="enquiryType" defaultValue={enquiryOptions[0]} className="input-art block appearance-none pr-10 normal-case tracking-normal [color-scheme:dark] max-sm:text-base">
-                  {enquiryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-                <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-primary" />
-              </span>
-            </label>
-            <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground sm:col-span-2">Tell us your story <span aria-hidden="true" className="text-accent">*</span><textarea name="vision" required maxLength={1000} rows={6} className="input-art mt-2 max-sm:text-base md:mt-3 h-32 min-h-32 md:h-44 md:min-h-44 resize-y normal-case leading-normal tracking-normal" placeholder="The feeling, scale, materials or occasion you have in mind…" /></label>
+            <EnquiryPhoneField country={phoneCountry} onCountryChange={setPhoneCountry} invalid={submission === "invalidPhone"} />
+            <div className="sm:col-span-2">
+              <label htmlFor="enquiry-type" className="block text-[10px] uppercase tracking-[.16em] text-muted-foreground">
+                Enquiry type
+              </label>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild disabled={submission === "sending"}>
+                  <button
+                    id="enquiry-type"
+                    type="button"
+                    aria-describedby="enquiry-type-value"
+                    className="input-art mt-2 flex cursor-pointer items-center justify-between gap-3 text-left data-[state=open]:border-primary md:mt-3 max-sm:text-base disabled:cursor-not-allowed"
+                  >
+                    <span id="enquiry-type-value">{enquiryTypeLabel}</span>
+                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={0}
+                  collisionPadding={12}
+                  className="w-[var(--radix-dropdown-menu-trigger-width)] rounded-none border-primary/35 p-0 shadow-xl shadow-black/30"
+                >
+                  <DropdownMenuRadioGroup value={enquiryType} onValueChange={setEnquiryType}>
+                    {enquiryOptions.map(({ label, value }) => (
+                      <DropdownMenuRadioItem key={value} value={value} className="min-h-11 cursor-pointer rounded-none py-2.5 pr-8 pl-4 focus:bg-primary/20 focus:text-accent data-[state=checked]:bg-primary/15 data-[state=checked]:text-accent [&>span:first-child]:right-3 [&>span:first-child]:left-auto">
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <label className="text-[10px] uppercase tracking-[.16em] text-muted-foreground sm:col-span-2">Tell us your story<textarea name="vision" maxLength={1000} rows={6} className="input-art mt-2 max-sm:text-base md:mt-3 h-32 min-h-32 md:h-44 md:min-h-44 resize-y normal-case leading-normal tracking-normal" placeholder="The feeling, scale, materials or occasion you have in mind…" /></label>
           </fieldset>
           <Button type="submit" disabled={submission === "sending" || submission === "pending"} className="btn-art mt-5 md:mt-8 h-auto w-full rounded-none text-[13px]">
             {submission === "sending" ? "Sending…" : "Send Enquiry"} <Send aria-hidden="true" className="h-4 w-4" strokeWidth={1.2} />

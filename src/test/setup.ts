@@ -7,8 +7,14 @@ Object.defineProperty(window, "scrollTo", {
 
 class ObserverStub {
   observe() {}
+  unobserve() {}
   disconnect() {}
 }
+
+Object.defineProperty(Element.prototype, "scrollIntoView", {
+  writable: true,
+  value: () => {},
+});
 
 Object.defineProperties(window, {
   ResizeObserver: { writable: true, value: ObserverStub },

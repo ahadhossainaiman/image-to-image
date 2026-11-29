@@ -1,7 +1,11 @@
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { isWixConfigured } from "./client";
 import { submitWixForm } from "./form-submissions";
 
-export const enquiryOptions = ["Bespoke enquiry", "I have a question and would love you to contact me"] as const;
+export const enquiryOptions = [
+  { label: "Bespoke enquiry", value: "Bespoke Enquiry" },
+  { label: "I have a question and would love you to contact me", value: "Please Contact Me" },
+] as const;
 
 const studioFormId = "812d9a26-54a4-4f06-81ce-87c0a6314de8";
 const fields = ["name", "email", "phone", "enquiryType", "vision"] as const;
@@ -35,19 +39,35 @@ function fieldTargets(formId: string): FieldTargets {
   throw new EnquiryUnavailableError();
 }
 
-export async function sendEnquiry(enquiry: Enquiry) {
+export async function sendEnquiry(enquiry: Enquiry, phoneCountry: CountryCode) {
   const formId = (import.meta.env["VITE_WIX_ENQUIRY_FORM_ID"] as string | undefined)?.trim() ?? studioFormId;
   if (!isWixConfigured() || !formId) throw new EnquiryUnavailableError();
 
   const targets = fieldTargets(formId);
-  const phone = enquiry.phone.replace(/[\s().-]/g, "").replace(/^00/, "+");
-  if (enquiry.phone && !/^\+[1-9]\d{1,14}$/.test(phone)) throw new InvalidEnquiryPhoneError();
+  let phone: string | undefined;
+  if (enquiry.phone) {
+    const number = parsePhoneNumberFromString(enquiry.phone.replace(/^00/, "+"), {
+      defaultCountry: phoneCountry,
+      extract: false,
+    });
+    if (!number?.isPossible() || number.ext) throw new InvalidEnquiryPhoneError();
+    phone = number.number;
+  }
+
+  const option = enquiryOptions.find(({ value }) => value === enquiry.enquiryType);
   const values = {
     ...enquiry,
     phone,
-    vision: enquiry.piece && !targets.piece ? `Artwork: ${enquiry.piece}\n\n${enquiry.vision}` : enquiry.vision,
+    enquiryType: formId === studioFormId ? option?.value : option?.label,
+    vision: enquiry.piece && !targets.piece
+      ? [`Artwork: ${enquiry.piece}`, enquiry.vision].filter(Boolean).join("\n\n")
+      : enquiry.vision,
   };
-  const submissions = Object.fromEntries(fields.filter((field) => values[field]).map((field) => [targets[field], values[field]]));
+  const submissions: Record<string, string> = {};
+  for (const field of fields) {
+    const value = values[field];
+    if (value) submissions[targets[field]] = value;
+  }
   if (targets.piece && enquiry.piece) submissions[targets.piece] = enquiry.piece;
 
   return submitWixForm(formId, submissions);

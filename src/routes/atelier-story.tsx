@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Feather, Gem, Heart, Sparkles } from "lucide-react";
-import angel2 from "@/assets/angel-2.jpg";
+import angel2 from "@/assets/ThyHouseOfArtHOUSE.png";
 import forestHero from "@/assets/enchanted-forest-hero.jpg";
 import { getPageHead } from "@/lib/seo";
 

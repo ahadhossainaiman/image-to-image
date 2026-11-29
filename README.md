@@ -49,9 +49,11 @@ Hosted Checkout uses the pricing and payment settings configured in Wix.
 
 The contact page submits to the studio's Wix **Enquiry Form** by default.
 The verified field targets are `name`, `email_1139`, `phone_b88d`,
-`inquiry_type`, and `tell_us_your_story`. The optional phone number uses
-international format. When the enquiry comes from a product page, its
-artwork name is included in the story.
+`inquiry_type`, and `tell_us_your_story`. Only name and email are required.
+The phone picker defaults to the United States and accepts local numbers
+for the selected country. The form sends Wix the number with its country
+code. When the enquiry comes from a product page, its artwork name is
+included in the story.
 
 To switch forms, set `VITE_WIX_ENQUIRY_FORM_ID` and
 `VITE_WIX_ENQUIRY_FIELD_TARGETS` using `.env.example`, then rebuild.
