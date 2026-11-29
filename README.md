@@ -37,9 +37,11 @@ The Google Search Console and Bing Webmaster Tools verification tags live in
 `index.html` and are included in every generated HTML page. After deployment,
 verify ownership with the respective accounts and submit `/sitemap.xml`.
 
-Set `VITE_GTM_CONTAINER_ID` to the production web container ID. Set
-`VITE_META_PIXEL_ID` to the production Pixel ID for direct PageView tracking, or
-leave it blank if the same Pixel is configured in the GTM container. Use the GTM
+Production builds use the `GTM-MQ3WSCZ9` web container by default.
+Set `VITE_GTM_CONTAINER_ID` to override it or leave the variable empty to
+disable GTM injection. Set `VITE_META_PIXEL_ID` to the production Pixel ID for
+direct PageView tracking, or leave it blank if the same Pixel is configured in
+the GTM container. Use the GTM
 history-change trigger for client-side navigation if tracking route changes in GTM.
 
 The storefront and cart display prices in the currency supplied by Wix. Wix

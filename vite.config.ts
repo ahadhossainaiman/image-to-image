@@ -9,13 +9,14 @@ import { getSiteOrigin } from "./src/lib/seo";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const siteOrigin = getSiteOrigin(env["VITE_SITE_URL"]);
+  const gtmContainer = env["VITE_GTM_CONTAINER_ID"] ?? (mode === "production" ? "GTM-MQ3WSCZ9" : undefined);
   return {
     plugins: [
       TanStackRouterVite({ target: "react", autoCodeSplitting: true }),
       react(),
       tailwindcss(),
       seoBuild(siteOrigin, env["VITE_WIX_CLIENT_ID"]),
-      siteTags(env["VITE_GTM_CONTAINER_ID"], env["VITE_META_PIXEL_ID"]),
+      siteTags(gtmContainer, env["VITE_META_PIXEL_ID"]),
     ],
     resolve: { tsconfigPaths: true },
     server: {

@@ -10,7 +10,13 @@ export function siteTags(containerValue?: string, pixelValue?: string): Plugin {
       {
         tag: "script",
         injectTo: "head-prepend",
-        children: `window.dataLayer = window.dataLayer || []; window.dataLayer.push({"gtm.start": Date.now(), event: "gtm.js"});`,
+        children: `
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+  `,
       },
       {
         tag: "script",
