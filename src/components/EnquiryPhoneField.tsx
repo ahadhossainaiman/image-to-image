@@ -55,7 +55,6 @@ export function EnquiryPhoneField({ country, onCountryChange, invalid }: Enquiry
               autoComplete="tel"
               aria-invalid={invalid || undefined}
               className="input-art block pl-16 max-sm:text-base"
-              placeholder={country === "US" ? "(813) 555-0100" : undefined}
             />
           </div>
         </PopoverAnchor>
