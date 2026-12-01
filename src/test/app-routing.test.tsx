@@ -449,6 +449,40 @@ describe("App routing", () => {
     }
   });
 
+  it.each(["Our Body of Work", "Our Body of Work   Copy"])("orders the homepage collection cards when Wix returns %s", async (bodyOfWorkName) => {
+    const names = [
+      "The Queen Collection",
+      "The Queen’s Court",
+      "The Queen's Kingdom",
+      "The Mushroom Woodland",
+      "A Paradox in Paint",
+      bodyOfWorkName,
+      "#7",
+      "#8",
+      "#9",
+      "Other collection",
+    ];
+    wix.isConfigured.mockReturnValue(true);
+    wix.findCollections.mockResolvedValue({
+      items: [8, 6, 9, 5, 7, 4, 1, 3, 0, 2].map((index) => ({
+        slug: `collection-${index}`,
+        name: names[index],
+      })),
+      hasNext: () => false,
+    });
+
+    const history = createMemoryHistory({ initialEntries: ["/"] });
+    const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
+    await router.load();
+
+    render(<RouterProvider router={router} />);
+    const collections = await screen.findByRole("region", { name: /step into our enchanted worlds/i });
+    const cards = within(collections).getAllByRole("heading", { level: 3 });
+    expect(cards.map((card) => card.textContent?.replace(/\s+/g, " "))).toEqual(
+      names.map((name) => name.replace(/\s+/g, " ")),
+    );
+  });
+
   it.each(["/shop", "/collections/the-mushroom-woodlands-1"])("loads the hover image and opens artwork details when the card image is clicked on %s", async (path) => {
     const collection = { _id: "woodlands-id", slug: "the-mushroom-woodlands-1", name: "The Mushroom Woodland" };
     const cover = "https://static.wixstatic.com/media/cover.jpg";

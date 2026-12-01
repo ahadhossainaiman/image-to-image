@@ -2,12 +2,30 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, Feather, Gem, Leaf, Sparkles } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import forestHero from "@/assets/enchanted-forest-hero.jpg";
-import angelDetail from "@/assets/angel-2.jpg";
 import { getCategories, getCollectorReviews } from "@/lib/wix";
 import { CollectorReviewsSection } from "@/components/CollectorReviewsSection";
 import { CertificateStatement } from "@/components/CertificateStatement";
 import { CollectionImage } from "@/components/CollectionImage";
 import { getPageHead } from "@/lib/seo";
+
+const homepageCollectionOrder = [
+  "the queen collection",
+  "the queen's court",
+  "the queen's kingdom",
+  "the mushroom woodland",
+  "a paradox in paint",
+  "our body of work",
+  "#7",
+  "#8",
+  "#9",
+];
+
+function homepageCollectionRank(name: string) {
+  const normalizedName = name.trim().toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
+  const orderName = normalizedName === "our body of work copy" ? "our body of work" : normalizedName;
+  const index = homepageCollectionOrder.indexOf(orderName);
+  return index === -1 ? homepageCollectionOrder.length : index;
+}
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -15,7 +33,12 @@ export const Route = createFileRoute("/")({
       getCategories(),
       getCollectorReviews(),
     ]);
-    return { categories, reviews };
+    return {
+      categories: [...categories].sort(
+        (a, b) => homepageCollectionRank(a.shortName) - homepageCollectionRank(b.shortName),
+      ),
+      reviews,
+    };
   },
   head: () => getPageHead("/"),
   component: Index,
@@ -177,7 +200,7 @@ function Index() {
       <section className="px-4 py-4 sm:px-10 md:py-10 lg:py-16">
         <div className="glass-panel relative mx-auto grid max-w-[1400px] overflow-hidden lg:grid-cols-[.85fr_1.15fr]">
           <div className="@container relative aspect-[4/3] overflow-hidden md:min-h-[430px] lg:aspect-auto lg:min-h-[650px]">
-            <img src={angelDetail} alt="Intricate hand-beaded celestial wing in gold and pearl" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img src="/Made_Slowly_Felt_forever.png" alt="A needle stitching silver fabric on a blue handmade fairy" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
             <div className="absolute inset-0 bg-gradient-to-t from-background/65 via-transparent to-transparent" />
             <p className="absolute inset-x-4 bottom-4 font-display text-[clamp(.625rem,4.2cqw,1.5rem)] italic whitespace-nowrap sm:inset-x-7 sm:bottom-7">“The smallest stitch can hold an entire world.”</p>
           </div>
