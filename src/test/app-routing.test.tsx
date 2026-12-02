@@ -10,6 +10,7 @@ const wix = vi.hoisted(() => ({
   getCollection: vi.fn(),
   getCollectionBySlug: vi.fn(),
   findCollections: vi.fn(),
+  fetchWithAuth: vi.fn(async (..._args: Parameters<typeof fetch>) => new Response('{"categories":[]}')),
   findProducts: vi.fn(),
   queryProductVariants: vi.fn(),
   addToCurrentCart: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("@/lib/wix/client", async (importOriginal) => {
     ensureVisitorTokens: vi.fn(async () => undefined),
     wixClient: {
       ...actual.wixClient,
+      fetchWithAuth: wix.fetchWithAuth,
       products: { queryProducts: () => query, queryProductVariants: wix.queryProductVariants },
       items: { query: () => ({ limit: () => ({ find: async () => ({ items: [] }) }) }) },
       currentCart: {
@@ -54,7 +56,10 @@ vi.mock("@/lib/wix/client", async (importOriginal) => {
 });
 
 describe("App routing", () => {
-  afterEach(() => wix.isConfigured.mockReturnValue(false));
+  afterEach(() => {
+    wix.isConfigured.mockReturnValue(false);
+    wix.fetchWithAuth.mockReset();
+  });
 
   it.each([
     { path: "/", name: "Bespoke enquiry" },
@@ -427,76 +432,68 @@ describe("App routing", () => {
     }
   });
 
-  it.each(["/", "/shop"])("shows Wix collections in display order on %s", async (path) => {
-    const names = [
-      "The Queen Collection",
-      "The Queen's Court",
-      "The Queen's Kingdom",
-      "The Mushroom Woodland",
-      "A Paradox in Paint",
-      "Our Body of Work",
-      "#7",
-      "#8",
-      "#9",
-      "#5",
-      "#6",
-      "Other collection",
-    ];
+  it.each(["/", "/shop"])("follows Wix category positions and refreshes them on %s", async (path) => {
+    const queen = { _id: "queen", slug: "the-queen-collection", name: "The Queen Collection" };
+    const court = { _id: "court", slug: "the-queens-court", name: "The Queen's Court" };
+    const paint = { _id: "paint", slug: "untitled-6", name: "A Paradox in Paint" };
+    const body = { _id: "body", slug: "untitled-5", name: "Our Body of Work" };
     wix.isConfigured.mockReturnValue(true);
     wix.findCollections.mockResolvedValue({
-      items: [10, 11, 2, 3, 1, 8, 4, 6, 5, 7, 9, 0].map((index) => ({
-        slug: `collection-${index}`,
-        name: index === 3 ? "The Mushroom Woodlands" : names[index],
-      })),
+      items: [body, court, paint, queen],
       hasNext: () => false,
     });
     wix.findProducts.mockResolvedValue({ items: [], hasNext: () => false });
+    wix.fetchWithAuth
+      .mockResolvedValueOnce(Response.json({
+        categories: [
+          { id: court._id, parentCategory: { index: 3 }, createdDate: "2026-11-23T08:16:17Z" },
+          { id: body._id, parentCategory: { index: 7 }, createdDate: "2026-11-24T08:58:46Z" },
+        ],
+        pagingMetadata: { cursors: { next: "next-page" } },
+      }))
+      .mockResolvedValueOnce(Response.json({
+        categories: [
+          { id: paint._id, parentCategory: { index: 6 }, createdDate: "2026-11-24T08:58:53Z" },
+          { id: queen._id, parentCategory: { index: 3 }, createdDate: "2026-11-23T08:16:04Z" },
+        ],
+      }));
 
-    try {
-      const history = createMemoryHistory({ initialEntries: [path] });
-      const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
-      await router.load();
-
-      expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
-        categories: names.map((name) => ({ shortName: name })),
-      });
-    } finally {
-      wix.isConfigured.mockReturnValue(false);
-    }
-  });
-
-  it.each(["Our Body of Work", "Our Body of Work   Copy"])("orders the homepage collection cards when Wix returns %s", async (bodyOfWorkName) => {
-    const names = [
-      "The Queen Collection",
-      "The Queen’s Court",
-      "The Queen's Kingdom",
-      "The Mushroom Woodland",
-      "A Paradox in Paint",
-      bodyOfWorkName,
-      "#7",
-      "#8",
-      "#9",
-      "Other collection",
-    ];
-    wix.isConfigured.mockReturnValue(true);
-    wix.findCollections.mockResolvedValue({
-      items: [8, 6, 9, 5, 7, 4, 1, 3, 0, 2].map((index) => ({
-        slug: `collection-${index}`,
-        name: names[index],
-      })),
-      hasNext: () => false,
-    });
-
-    const history = createMemoryHistory({ initialEntries: ["/"] });
+    const history = createMemoryHistory({ initialEntries: [path] });
     const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
     await router.load();
-
     render(<RouterProvider router={router} />);
-    const collections = await screen.findByRole("region", { name: /step into our enchanted worlds/i });
-    const cards = within(collections).getAllByRole("heading", { level: 3 });
-    expect(cards.map((card) => card.textContent?.replace(/\s+/g, " "))).toEqual(
-      names.map((name) => name.replace(/\s+/g, " ")),
+
+    const region = await screen.findByRole("region", {
+      name: path === "/" ? /step into our enchanted worlds/i : "Gallery filters",
+    });
+    const categoryNames = () => (
+      path === "/"
+        ? within(region).getAllByRole("heading", { level: 3 })
+        : within(region).getAllByRole("button").slice(1, -3)
+    ).map((element) => element.textContent);
+
+    expect(categoryNames()).toEqual([queen.name, court.name, paint.name, body.name]);
+    expect(JSON.parse(wix.fetchWithAuth.mock.calls[1]![1]!.body as string).query.cursorPaging).toEqual(
+      { cursor: "next-page" },
     );
+
+    const newCategory = { _id: "new", slug: "new-collection", name: "New collection" };
+    const renamed = { ...queen, name: "Renamed collection" };
+    wix.findCollections.mockResolvedValue({
+      items: [renamed, newCategory, body, paint],
+      hasNext: () => false,
+    });
+    wix.fetchWithAuth.mockResolvedValueOnce(Response.json({
+      categories: [
+        { id: renamed._id, parentCategory: { index: 8 } },
+        { id: paint._id, parentCategory: { index: 6 } },
+        { id: newCategory._id, parentCategory: { id: body._id, index: 1 } },
+        { id: body._id, parentCategory: { index: 2 } },
+      ],
+    }));
+
+    await act(() => router.invalidate({ sync: true }));
+    expect(categoryNames()).toEqual([body.name, newCategory.name, paint.name, renamed.name]);
   });
 
   it.each(["/shop", "/collections/the-mushroom-woodlands-1"])("loads the hover image and opens artwork details when the card image is clicked on %s", async (path) => {

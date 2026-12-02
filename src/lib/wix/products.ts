@@ -3,26 +3,65 @@ import { mapWixProductToArtwork, mapWixCollectionToCategory } from "./types";
 import type { Artwork, Category } from "@/data/catalog";
 import type { products } from "@wix/stores";
 
-const collectionOrder = [
-  "the queen collection",
-  "the queen's court",
-  "the queen's kingdom",
-  "the mushroom woodland",
-  "a paradox in paint",
-  "our body of work",
-  "#7",
-  "#8",
-  "#9",
-];
+type WixCategoryPosition = {
+  id: string;
+  parentCategory?: { id?: string; index?: number };
+  createdDate?: string;
+};
 
-function collectionRank(category: Category): number {
-  const name = category.shortName.trim().toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
-  const orderName = name === "our body of work copy" ? "our body of work" : name;
-  const index = collectionOrder.indexOf(orderName);
-  if (index !== -1) return index;
-  if (/^(?:#\s*|category\s+)?5$/.test(name)) return collectionOrder.length;
-  if (/^(?:#\s*|category\s+)?6$/.test(name)) return collectionOrder.length + 1;
-  return collectionOrder.length + 2;
+type WixCategoryPage = {
+  categories?: WixCategoryPosition[];
+  pagingMetadata?: { cursors?: { next?: string } };
+};
+
+async function getCategoryDisplayOrder(): Promise<Map<string, number>> {
+  const positions = new Map<string, WixCategoryPosition>();
+  try {
+    // Catalog V3 exposes the dashboard's category tree for the same collection IDs.
+    let cursor: string | undefined;
+    do {
+      const response = await wixClient.fetchWithAuth("https://www.wixapis.com/categories/v1/categories/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          treeReference: { appNamespace: "@wix/stores" },
+          query: { cursorPaging: cursor ? { cursor } : { limit: 1000 } },
+        }),
+      });
+      if (!response.ok) throw new Error(`Wix Categories returned HTTP ${response.status}`);
+      const page: WixCategoryPage = await response.json();
+      for (const category of page.categories ?? []) positions.set(category.id, category);
+      cursor = page.pagingMetadata?.cursors?.next;
+    } while (cursor);
+  } catch (error) {
+    console.warn("Wix Headless: Failed to query category display order:", error);
+    return new Map();
+  }
+
+  const siblings = new Map<string | undefined, WixCategoryPosition[]>();
+  for (const category of positions.values()) {
+    const parentId = category.parentCategory?.id;
+    const groupId = parentId && positions.has(parentId) ? parentId : undefined;
+    const group = siblings.get(groupId) ?? [];
+    group.push(category);
+    siblings.set(groupId, group);
+  }
+
+  const order = new Map<string, number>();
+  function visit(parentId?: string) {
+    const children = siblings.get(parentId) ?? [];
+    children.sort((a, b) => {
+      const aIndex = a.parentCategory?.index ?? Number.MAX_SAFE_INTEGER;
+      const bIndex = b.parentCategory?.index ?? Number.MAX_SAFE_INTEGER;
+      return aIndex - bIndex || (a.createdDate ?? "").localeCompare(b.createdDate ?? "") || a.id.localeCompare(b.id);
+    });
+    for (const { id } of children) {
+      order.set(id, order.size);
+      visit(id);
+    }
+  }
+  visit();
+  return order;
 }
 
 type WixQueryPage<T> = {
@@ -132,7 +171,7 @@ export async function getArtworkBySlug(slug: string): Promise<Artwork | undefine
 }
 
 /**
- * Fetches all public collections/categories.
+ * Fetches public collections in Wix Dashboard display order.
  */
 export async function getCategories(): Promise<Category[]> {
   if (!isWixConfigured()) {
@@ -140,11 +179,17 @@ export async function getCategories(): Promise<Category[]> {
   }
 
   try {
-    const firstPage = await wixClient.collections.queryCollections().limit(50).find();
-    const items = await collectQueryItems(firstPage);
+    const [items, order] = await Promise.all([
+      wixClient.collections.queryCollections().limit(50).find().then(collectQueryItems),
+      getCategoryDisplayOrder(),
+    ]);
     return items.filter(Boolean).map(mapWixCollectionToCategory)
       .filter((c) => c.published)
-      .sort((a, b) => collectionRank(a) - collectionRank(b));
+      .sort((a, b) => {
+        const aIndex = order.get(a.wixCollectionId ?? "") ?? Number.MAX_SAFE_INTEGER;
+        const bIndex = order.get(b.wixCollectionId ?? "") ?? Number.MAX_SAFE_INTEGER;
+        return aIndex - bIndex;
+      });
   } catch (error) {
     console.warn("Wix Headless: Failed to query collections:", error);
     return [];
