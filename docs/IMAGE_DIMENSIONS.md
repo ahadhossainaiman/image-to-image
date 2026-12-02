@@ -1,23 +1,23 @@
 # Thy House Of Art — Image Dimensions
 
-লোকাল ওয়েবসাইটে লাইভ Wix ক্যাটালগ দিয়ে **২ ডিসেম্বর ২০২৬** তারিখে মাপ নেওয়া হয়েছে। ডেস্কটপ viewport **1440 × 900 px**, মোবাইল viewport **390 × 844 px**, এবং উভয়ের device scale factor 1।
+Measurements were taken on the local website using the live Wix catalog on **December 2, 2026**. The desktop viewport was **1440 × 900 px** and the mobile viewport was **390 × 844 px**, both at a device scale factor of 1.
 
-**W × H** হলো Chrome-এ মাপা image box-এর CSS পিক্সেল। **Loaded Image W × H** হলো ব্রাউজারে লোড হওয়া ছবির intrinsic পিক্সেল। Wix একই ছবির আলাদা মাপের সংস্করণ দিতে পারে। Aspect ratio বক্সের প্রস্থ ও উচ্চতা থেকে নেওয়া। দশমিক ratio তিন ঘর পর্যন্ত দেখানো হয়েছে। **—** মানে ওই viewport-এ বক্স নেই বা মাপ প্রযোজ্য নয়।
+**W × H** gives the image box dimensions in CSS pixels as measured in Chrome. **Loaded Image W × H** gives the intrinsic pixel dimensions of the image loaded by the browser. Wix may serve the same image at different resolutions. Aspect ratios come from the box dimensions, and decimal ratios are rounded to three places. **—** indicates a measurement that does not apply at that viewport size.
 
-স্ক্রিনশট লিংক সংশ্লিষ্ট পেজ বা খোলা UI দেখায়। ছবির মাপে বাইরের frame ও padding ধরা হয়নি। তালিকায় পেজে দেখা যায় এমন ছবি, ভিডিওর poster ও ছবি বসানোর জন্য সংরক্ষিত collection box আছে। SVG UI icon ও metadata image-এর জন্য পেজে আলাদা image box নেই।
+Screenshot links show the relevant page or interface state. Measurements refer to the image area inside its frame and padding. The inventory covers on-page images, video posters, and reserved collection image boxes.
 
-## সব পেজের শেয়ার করা ছবি
+## Shared images across pages
 
 | Page Name | Section Name | Image Box Name | Desktop W × H (px) | Aspect Ratio | Mobile W × H (px) | Aspect Ratio | Loaded Image W × H (px) | Reference Screenshot |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| সব পেজ | Site header | Brand logo | 152 × 76 | 2:1 | 120 × 60 | 2:1 | 2000 × 1000 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
-| সব পেজ | Footer | Brand logo | 240 × 120 | 2:1 | 208 × 104 | 2:1 | 2000 × 1000 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
-| সব পেজ | Mobile navigation | Brand logo | — | — | 120 × 60 | 2:1 | 2000 × 1000 | [Mobile menu](image-references/mobile-menu--mobile.jpg) |
-| সব পেজ | Cart drawer | Cart drawer item thumbnail · উদাহরণ | 96 × 120 | 4:5 | 96 × 120 | 4:5 | 3468 × 4624 | [Desktop](image-references/cart-drawer--desktop.jpg) · [Mobile](image-references/cart-drawer--mobile.jpg) |
+| All pages | Site header | Brand logo | 152 × 76 | 2:1 | 120 × 60 | 2:1 | 2000 × 1000 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
+| All pages | Footer | Brand logo | 240 × 120 | 2:1 | 208 × 104 | 2:1 | 2000 × 1000 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
+| All pages | Mobile navigation | Brand logo | — | — | 120 × 60 | 2:1 | 2000 × 1000 | [Mobile menu](image-references/mobile-menu--mobile.jpg) |
+| All pages | Cart drawer | Cart drawer item thumbnail (example) | 96 × 120 | 4:5 | 96 × 120 | 4:5 | 3468 × 4624 | [Desktop](image-references/cart-drawer--desktop.jpg) · [Mobile](image-references/cart-drawer--mobile.jpg) |
 
-Cart drawer ও Cart পেজের ছবি দেখাতে একটি আলাদা স্থানীয় ব্রাউজার সেশনে নমুনা item ব্যবহার করা হয়েছে।
+A sample item in a separate local browser session was used to capture the images in the cart drawer and on the Cart page.
 
-## স্থির পেজ
+## Static pages
 
 
 ### Home
@@ -34,8 +34,8 @@ Route `/`
 | Home | The collections | The Mushroom Woodland · Cover image | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | 900 × 1234 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
 | Home | The collections | A Paradox in Paint · Cover image | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | 900 × 1150 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
 | Home | The collections | Our Body of Work · Cover image | 358.84 × 455.05 | 0.789:1 | 340 × 429.5 | 0.792:1 | 1120 × 1400 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
-| Home | The collections | Stretchy Men · Cover image · খালি | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | খালি বক্স | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
-| Home | The collections | Pocket Full of Mice · Cover image · খালি | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | খালি বক্স | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
+| Home | The collections | Stretchy Men · Cover image (empty) | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | Empty box | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
+| Home | The collections | Pocket Full of Mice · Cover image (empty) | 358.83 × 455.03 | 0.789:1 | 340 × 429.5 | 0.792:1 | Empty box | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
 | Home | The collections | Sold Works of Art · Cover image | 358.84 × 455.05 | 0.789:1 | 340 × 429.5 | 0.792:1 | 369 × 372 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
 | Home | Our artistic philosophy | Made Slowly, Felt Forever · Stitching photograph | 570.77 × 662.88 | 0.861:1 | 356 × 267 | 4:3 | 900 × 1338 | [Desktop](image-references/home--desktop.jpg) · [Mobile](image-references/home--mobile.jpg) |
 
@@ -88,7 +88,7 @@ Route `/about-the-artists`
 
 Route `/contact`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### Collector’s Cart
 
@@ -98,30 +98,30 @@ Route `/cart`
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Collector’s Cart | Cart item list | The Bordeaux Countryside · Item thumbnail | 144 × 180 | 4:5 | 112 × 140 | 4:5 | 3468 × 4624 | [Desktop](image-references/cart--desktop.jpg) · [Mobile](image-references/cart--mobile.jpg) |
 
-Home-এর **Golden Fairy overlay** সারিতে mobile picture container-এর visible মাপ দেখানো হয়েছে। কন্টেইনারের ভেতরে পুরো image element 114.8 × 191.52 px এবং ছবিটি নিচের দিকে clip ও fade হয়।
+The Home page’s **Golden Fairy overlay** row shows the visible dimensions of the picture container on mobile. The full image element inside it measures 114.8 × 191.52 px and clips and fades toward the bottom.
 
-`/about` থেকে Atelier Story এবং `/about-creators` থেকে About The Artists-এ redirect হয়।
+`/about` redirects to Atelier Story, and `/about-creators` redirects to About The Artists.
 
-## Collection detail পেজ
+## Collection detail pages
 
 
 ### The Queen Collection
 
 Route `/collections/the-queen-collection`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### The Queen's Court
 
 Route `/collections/the-queens-court`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### The Queen's Kingdom
 
 Route `/collections/the-queens-kingdom`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### The Mushroom Woodland
 
@@ -154,35 +154,35 @@ Route `/collections/the-mushroom-woodlands-1`
 
 Route `/collections/untitled-6`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### Our Body of Work
 
 Route `/collections/untitled-5`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### Stretchy Men
 
 Route `/collections/untitled-7`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### Pocket Full of Mice
 
 Route `/collections/untitled-8`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
 ### Sold Works of Art
 
 Route `/collections/untitled-9`
 
-এই পেজে শেয়ার করা হেডার ও ফুটার লোগো আছে। পেজের কনটেন্টে আলাদা image box নেই।
+The shared header and footer logos are the only images on this page.
 
-## Artwork detail পেজ
+## Artwork detail pages
 
-মোবাইলে gallery ও thumbnail strip অনুভূমিকভাবে scroll করে। Mobile স্ক্রিনশটে শুরুর অবস্থাটি দেখা যায়। প্রতিটি thumbnail-এর মূল ছবির জন্য ওই artwork-এর Desktop gallery স্ক্রিনশটও লিংক করা হয়েছে।
+On mobile, the gallery and thumbnail strip scroll horizontally. The mobile screenshots show their starting positions. Each thumbnail row also links to the desktop gallery screenshot for a view of the corresponding photo.
 
 ### The Bordeaux Countryside
 
@@ -476,6 +476,6 @@ Route `/artwork/mush-120`
 
 | Page Name | Section Name | Image Box Name | Desktop W × H (px) | Aspect Ratio | Mobile W × H (px) | Aspect Ratio | Loaded Image W × H (px) | Reference Screenshot |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Artwork detail | Full-image preview | Unzoomed lightbox image · The Bordeaux Countryside উদাহরণ | 631.5 × 842 | 3:4 | 355.98 × 474.66 | 3:4 | 3468 × 4624 | [Desktop](image-references/artwork-lightbox--desktop.jpg) · [Mobile](image-references/artwork-lightbox--mobile.jpg) |
+| Artwork detail | Full-image preview | Unzoomed lightbox image · The Bordeaux Countryside (example) | 631.5 × 842 | 3:4 | 355.98 × 474.66 | 3:4 | 3468 × 4624 | [Desktop](image-references/artwork-lightbox--desktop.jpg) · [Mobile](image-references/artwork-lightbox--mobile.jpg) |
 
-Lightbox মূল ছবির aspect ratio ধরে viewport-এর মধ্যে fit করে। এর মাপ ছবিভেদে বদলায় এবং zoom করলে দৃশ্যমান অংশও বদলায়।
+The lightbox fits the image within the viewport while preserving its original aspect ratio. The displayed size varies by image, and zooming changes the visible area.
