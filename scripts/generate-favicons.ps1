@@ -86,8 +86,8 @@ $bmp48 = Draw-Favicon 48
 $bmp180 = Draw-Favicon 180
 
 # Save Apple Touch Icon
-$bmp180.Save("d:\Wix\image-to-image-exactly\public\apple-touch-icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
-$bmp32.Save("d:\Wix\image-to-image-exactly\public\favicon-32x32.png", [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp180.Save("d:\Wix\image-to-image-exactly\public\logo.png", [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp32.Save("d:\Wix\image-to-image-exactly\public\logo.png", [System.Drawing.Imaging.ImageFormat]::Png)
 
 # Convert to standard Multi-Resolution .ICO file
 $hIcon = $bmp32.GetHicon()
@@ -102,5 +102,5 @@ $bmp32.Dispose()
 $bmp48.Dispose()
 $bmp180.Dispose()
 
-Write-Output "Successfully generated favicon.ico, favicon.svg, favicon-32x32.png, and apple-touch-icon.png!"
+Write-Output "Successfully generated favicon.ico, logo.png, logo.png, and logo.png!"
 

@@ -3,18 +3,26 @@ import { mapWixProductToArtwork, mapWixCollectionToCategory } from "./types";
 import type { Artwork, Category } from "@/data/catalog";
 import type { products } from "@wix/stores";
 
-const collectionOrder = new Map([
-  ["the queen collection", 0],
-  ["the queen's court", 1],
-  ["the queen's kingdom", 2],
-  ["the mushroom woodland", 3],
-]);
+const collectionOrder = [
+  "the queen collection",
+  "the queen's court",
+  "the queen's kingdom",
+  "the mushroom woodland",
+  "a paradox in paint",
+  "our body of work",
+  "#7",
+  "#8",
+  "#9",
+];
 
 function collectionRank(category: Category): number {
-  const name = category.shortName.toLowerCase().replace(/’/g, "'");
-  if (/^(?:#\s*|category\s+)?5$/.test(name)) return 4;
-  if (/^(?:#\s*|category\s+)?6$/.test(name)) return 5;
-  return collectionOrder.get(name) ?? 6;
+  const name = category.shortName.trim().toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
+  const orderName = name === "our body of work copy" ? "our body of work" : name;
+  const index = collectionOrder.indexOf(orderName);
+  if (index !== -1) return index;
+  if (/^(?:#\s*|category\s+)?5$/.test(name)) return collectionOrder.length;
+  if (/^(?:#\s*|category\s+)?6$/.test(name)) return collectionOrder.length + 1;
+  return collectionOrder.length + 2;
 }
 
 type WixQueryPage<T> = {

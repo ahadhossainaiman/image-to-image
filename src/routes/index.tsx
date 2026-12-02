@@ -8,37 +8,13 @@ import { CertificateStatement } from "@/components/CertificateStatement";
 import { CollectionImage } from "@/components/CollectionImage";
 import { getPageHead } from "@/lib/seo";
 
-const homepageCollectionOrder = [
-  "the queen collection",
-  "the queen's court",
-  "the queen's kingdom",
-  "the mushroom woodland",
-  "a paradox in paint",
-  "our body of work",
-  "#7",
-  "#8",
-  "#9",
-];
-
-function homepageCollectionRank(name: string) {
-  const normalizedName = name.trim().toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
-  const orderName = normalizedName === "our body of work copy" ? "our body of work" : normalizedName;
-  const index = homepageCollectionOrder.indexOf(orderName);
-  return index === -1 ? homepageCollectionOrder.length : index;
-}
-
 export const Route = createFileRoute("/")({
   loader: async () => {
     const [categories, reviews] = await Promise.all([
       getCategories(),
       getCollectorReviews(),
     ]);
-    return {
-      categories: [...categories].sort(
-        (a, b) => homepageCollectionRank(a.shortName) - homepageCollectionRank(b.shortName),
-      ),
-      reviews,
-    };
+    return { categories, reviews };
   },
   head: () => getPageHead("/"),
   component: Index,

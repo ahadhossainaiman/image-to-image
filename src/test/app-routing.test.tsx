@@ -428,10 +428,26 @@ describe("App routing", () => {
   });
 
   it.each(["/", "/shop"])("shows Wix collections in display order on %s", async (path) => {
-    const names = ["The Queen Collection", "The Queen's Court", "The Queen's Kingdom", "The Mushroom Woodland", "#5", "#6", "Other collection"];
+    const names = [
+      "The Queen Collection",
+      "The Queen's Court",
+      "The Queen's Kingdom",
+      "The Mushroom Woodland",
+      "A Paradox in Paint",
+      "Our Body of Work",
+      "#7",
+      "#8",
+      "#9",
+      "#5",
+      "#6",
+      "Other collection",
+    ];
     wix.isConfigured.mockReturnValue(true);
     wix.findCollections.mockResolvedValue({
-      items: [5, 6, 2, 3, 1, 4, 0].map((index) => ({ slug: `collection-${index}`, name: index === 3 ? "The Mushroom Woodlands" : names[index] })),
+      items: [10, 11, 2, 3, 1, 8, 4, 6, 5, 7, 9, 0].map((index) => ({
+        slug: `collection-${index}`,
+        name: index === 3 ? "The Mushroom Woodlands" : names[index],
+      })),
       hasNext: () => false,
     });
     wix.findProducts.mockResolvedValue({ items: [], hasNext: () => false });
