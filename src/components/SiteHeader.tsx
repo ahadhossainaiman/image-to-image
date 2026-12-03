@@ -14,10 +14,19 @@ const nav = [
   { to: "/contact", label: "Bespoke enquiry" },
 ] as const;
 
-function Brand({ logoClassName = "h-auto w-30 sm:w-38" }: { logoClassName?: string }) {
+function Brand({ header = false, logoClassName }: { header?: boolean; logoClassName?: string }) {
   return (
     <Link to="/" className="block w-fit min-w-0 max-w-full" aria-label="Thy House Of Art home">
-      <img src="/Thy_House_Of_Art_Logo.png" alt="Thy House Of Art" width={2000} height={1000} className={logoClassName} />
+      <img
+        src={header ? "/header_logo.png" : "/Thy_House_Of_Art_Logo.png"}
+        alt="Thy House Of Art"
+        width={header ? 6000 : 2000}
+        height={1000}
+        className={
+          logoClassName ??
+          (header ? "aspect-[4.25] h-auto w-44 object-cover sm:w-56" : "h-auto w-30 sm:w-38")
+        }
+      />
     </Link>
   );
 }
@@ -39,7 +48,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-2 px-4 sm:h-[5.5rem] sm:gap-5 sm:px-8">
-        <Brand />
+        <Brand header />
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
           {nav.map((item) => (
             <Link

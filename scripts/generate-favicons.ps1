@@ -92,7 +92,7 @@ $bmp32.Save("d:\Wix\image-to-image-exactly\public\logo.png", [System.Drawing.Ima
 # Convert to standard Multi-Resolution .ICO file
 $hIcon = $bmp32.GetHicon()
 $icon = [System.Drawing.Icon]::FromHandle($hIcon)
-$fs = [System.IO.File]::Open("d:\Wix\image-to-image-exactly\public\favicon.ico", [System.IO.FileMode]::Create)
+$fs = [System.IO.File]::Open("d:\Wix\image-to-image-exactly\public\favicon.png", [System.IO.FileMode]::Create)
 $icon.Save($fs)
 $fs.Close()
 $icon.Dispose()
@@ -102,5 +102,5 @@ $bmp32.Dispose()
 $bmp48.Dispose()
 $bmp180.Dispose()
 
-Write-Output "Successfully generated favicon.ico, logo.png, logo.png, and logo.png!"
+Write-Output "Successfully generated favicon.png, logo.png, logo.png, and logo.png!"
 

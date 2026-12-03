@@ -9,6 +9,7 @@ type Creator = {
   biography: ReactNode;
   sampleBiography?: boolean;
   closingLine?: string;
+  signature: { src: string; height: number };
   image: string;
   imageAlt: string;
   imageCaption: string;
@@ -61,6 +62,7 @@ const creators: Creator[] = [
       </>
     ),
     closingLine: "Discover The Beauty Within™",
+    signature: { src: "/signature_alba_amore_transparent.png", height: 278 },
     image: "/ALBA-IN-THE-MIRROR.png",
     imageAlt: "Alba Amóre beside her reflection in a textured mirror",
     imageCaption: "The creator",
@@ -84,6 +86,7 @@ const creators: Creator[] = [
       </>
     ),
     sampleBiography: true,
+    signature: { src: "/signature_zev_amore_transparent.png", height: 317 },
     image: "/Zev%20_%20Alba.jpg",
     imageAlt: "Zev and Alba Amóre smiling together",
     imageCaption: "Zev & Alba Amóre",
@@ -186,13 +189,20 @@ function AboutTheArtists() {
                 </p>
                 {creator.biography}
               </div>
+              <img
+                src={creator.signature.src}
+                alt={`${creator.name}’s signature`}
+                width={840}
+                height={creator.signature.height}
+                loading="lazy"
+                className="mt-3 h-auto w-56 max-w-full sm:w-72 md:mt-5"
+              />
               <p
                 aria-hidden={!creator.closingLine}
-                className="mt-5 border-t border-primary/20 pt-3 font-display text-2xl md:mt-10 md:pt-5 md:text-3xl italic text-accent/80"
+                className="mt-4 border-t border-primary/20 pt-3 font-display text-2xl md:mt-6 md:pt-5 md:text-3xl italic text-accent/80"
               >
                 {creator.closingLine ?? creator.name}
               </p>
-              {/* Insert Alba's signature below her closing line when Zev provides it. */}
             </div>
 
             <figure className="relative z-10 p-2 pb-0 max-lg:order-first md:px-8 md:pt-8 lg:sticky lg:top-28 lg:self-start lg:pb-8">
