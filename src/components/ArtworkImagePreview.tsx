@@ -5,6 +5,7 @@ import type { ArtworkImage } from "@/data/catalog";
 
 type Point = { x: number; y: number };
 type View = Point & { scale: number };
+type ActivePointer = Point & { type: string };
 
 const maxScale = 4;
 const zoomStep = 1.5;
@@ -44,7 +45,7 @@ export function ArtworkLightbox({ image, title, children }: { image: ArtworkImag
 function ArtworkImagePreview({ src, alt }: { src: string; alt: string }) {
   const [view, setView] = useState(initialView);
   const viewport = useRef<HTMLDivElement>(null);
-  const drag = useRef<(Point & { id: number }) | null>(null);
+  const pointers = useRef(new Map<number, ActivePointer>());
 
   useEffect(() => {
     const element = viewport.current;
@@ -69,26 +70,58 @@ function ArtworkImagePreview({ src, alt }: { src: string; alt: string }) {
   }
 
   function startPointer(event: PointerEvent<HTMLDivElement>) {
-    if (view.scale === 1 || !event.isPrimary || event.button !== 0 || drag.current) return;
+    const active = pointers.current;
+    if (event.button !== 0 || active.size >= 2) return;
+    if (event.pointerType !== "touch" && (view.scale === 1 || active.size > 0)) return;
+    const first = active.values().next().value;
+    if (first && first.type !== event.pointerType) return;
+
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    active.set(event.pointerId, { type: event.pointerType, x: event.clientX, y: event.clientY });
   }
 
   function movePointer(event: PointerEvent<HTMLDivElement>) {
-    const before = drag.current;
-    if (before?.id !== event.pointerId) return;
+    const active = pointers.current;
+    const before = active.get(event.pointerId);
+    if (!before) return;
+
     const after = { x: event.clientX, y: event.clientY };
-    drag.current = { id: event.pointerId, ...after };
-    const { clientWidth, clientHeight } = event.currentTarget;
-    setView((current) => constrain({
-      scale: current.scale,
-      x: current.x + after.x - before.x,
-      y: current.y + after.y - before.y,
-    }, clientWidth, clientHeight));
+    active.set(event.pointerId, { ...after, type: before.type });
+    const element = event.currentTarget;
+    const { clientWidth, clientHeight } = element;
+    const other = [...active].find(([id]) => id !== event.pointerId)?.[1];
+
+    if (!other) {
+      setView((current) => constrain({
+        scale: current.scale,
+        x: current.x + after.x - before.x,
+        y: current.y + after.y - before.y,
+      }, clientWidth, clientHeight));
+      return;
+    }
+
+    const beforeDistance = Math.hypot(other.x - before.x, other.y - before.y);
+    if (beforeDistance === 0) return;
+    const factor = Math.hypot(other.x - after.x, other.y - after.y) / beforeDistance;
+    const bounds = element.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const from = { x: (other.x + before.x) / 2 - centerX, y: (other.y + before.y) / 2 - centerY };
+    const to = { x: (other.x + after.x) / 2 - centerX, y: (other.y + after.y) / 2 - centerY };
+
+    setView((current) => {
+      const scale = limit(current.scale * factor, 1, maxScale);
+      const ratio = scale / current.scale;
+      return constrain({
+        scale,
+        x: to.x - (from.x - current.x) * ratio,
+        y: to.y - (from.y - current.y) * ratio,
+      }, clientWidth, clientHeight);
+    });
   }
 
   function stopPointer(event: PointerEvent<HTMLDivElement>) {
-    if (drag.current?.id === event.pointerId) drag.current = null;
+    pointers.current.delete(event.pointerId);
   }
 
   return (
@@ -96,7 +129,7 @@ function ArtworkImagePreview({ src, alt }: { src: string; alt: string }) {
       <div
         ref={viewport}
         data-zoomed={view.scale > 1}
-        className="overflow-hidden select-none data-[zoomed=true]:touch-none data-[zoomed=true]:cursor-grab data-[zoomed=true]:active:cursor-grabbing"
+        className="touch-none overflow-hidden select-none data-[zoomed=true]:cursor-grab data-[zoomed=true]:active:cursor-grabbing"
         onPointerDown={startPointer}
         onPointerMove={movePointer}
         onPointerUp={stopPointer}

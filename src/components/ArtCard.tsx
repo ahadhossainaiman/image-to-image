@@ -52,7 +52,7 @@ export function ArtCard({ a, className, priority = false }: { a: Artwork; classN
               {price && <p className="text-xs tracking-wide text-muted-foreground">{price}</p>}
               <h3 className="mt-1 text-2xl leading-tight [overflow-wrap:anywhere] transition-colors group-hover:text-accent md:mt-2 md:text-3xl">{a.title}</h3>
             </div>
-            <span className="mt-1 grid size-10 shrink-0 place-items-center rounded-full border border-border transition-colors group-hover:border-primary group-hover:bg-primary/10">
+            <span className="mt-1 hidden size-10 shrink-0 place-items-center rounded-full border border-border transition-colors group-hover:border-primary group-hover:bg-primary/10 lg:pointer-fine:grid">
               <ArrowUpRight className="size-4 text-primary" strokeWidth={1.1} aria-hidden="true" />
             </span>
           </div>

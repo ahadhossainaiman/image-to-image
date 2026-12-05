@@ -327,7 +327,7 @@ describe("App routing", () => {
       expect(screen.getByText("$275")).toBeInTheDocument();
       expect(screen.getByText("MUSH-S")).toBeInTheDocument();
       expect(screen.getByText("Out of stock")).toBeInTheDocument();
-      expect(within(screen.getByRole("main")).getByText("0")).toBeInTheDocument();
+      expect(within(screen.getByRole("main")).queryByText("Quantity in stock")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Open shopping cart with 0 items" })).toHaveTextContent("0");
       expect(screen.queryByText(/\$900|Size: Hidden/)).not.toBeInTheDocument();
       const description = within(screen.getByRole("region", { name: "About this work" }));
@@ -348,7 +348,12 @@ describe("App routing", () => {
       expect(figure.querySelector<HTMLDivElement>(":scope > div")?.style.aspectRatio).toBe("1200 / 1600");
       expect(screen.getByText("Mushroom Front").tagName).toBe("FIGCAPTION");
       expect(screen.getByText("Mushroom Side").tagName).toBe("FIGCAPTION");
-      expect(container.querySelector("video")).toHaveAttribute("src", "https://video.wixstatic.com/studio.mp4");
+      const videoPreview = screen.getByRole("button", { name: "Open video: Studio Walkthrough" });
+      const inlineVideo = videoPreview.querySelector("video")!;
+      expect(inlineVideo).toHaveAttribute("src", "https://video.wixstatic.com/studio.mp4");
+      expect(inlineVideo).toHaveProperty("muted", true);
+      expect(inlineVideo).not.toHaveAttribute("controls");
+      expect(container.querySelectorAll("video")).toHaveLength(1);
       expect(screen.queryByText(/View \d+ \/ \d+/)).not.toBeInTheDocument();
 
       const thumbnails = within(screen.getByRole("group", { name: "Artwork media navigation" }));
@@ -389,9 +394,91 @@ describe("App routing", () => {
       expect(within(sidePreview).getByRole("img")).toHaveAttribute("src", "https://static.wixstatic.com/media/Mushroom%20Side.png");
       fireEvent.keyDown(sidePreview, { key: "Escape" });
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      fireEvent.click(videoPreview);
+      const videoDialog = await screen.findByRole("dialog", { name: "Studio Walkthrough" });
+      const videoPlayer = videoDialog.querySelector("video")!;
+      expect(videoPlayer).toHaveAttribute("src", inlineVideo.getAttribute("src"));
+      expect(videoPlayer).toHaveAttribute("autoplay");
+      expect(within(videoDialog).getByRole("status")).toHaveTextContent("Loading video");
+      fireEvent.canPlay(videoPlayer);
+      expect(within(videoDialog).queryByRole("status")).not.toBeInTheDocument();
+      fireEvent.play(videoPlayer);
+      const controls = within(within(videoDialog).getByRole("group", { name: "Video controls" }));
+      expect(controls.getByRole("button", { name: "Pause video" })).toBeEnabled();
+      Object.defineProperty(videoPlayer, "duration", { value: 39 });
+      fireEvent.durationChange(videoPlayer);
+      fireEvent.change(controls.getByRole("slider", { name: "Seek" }), { target: { value: "15" } });
+      expect(videoPlayer.currentTime).toBe(15);
+      expect(controls.getByText("0:15 / 0:39")).toBeInTheDocument();
+      fireEvent.click(controls.getByRole("button", { name: "Unmute video" }));
+      expect(videoPlayer.muted).toBe(false);
+      fireEvent.click(within(videoDialog).getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     } finally {
       wix.isConfigured.mockReturnValue(false);
     }
+  });
+
+  it.each([
+    { quantity: 0, label: "Out of stock" },
+    { quantity: 1, label: "One of One" },
+    { quantity: 3, label: "In stock" },
+  ])("shows $label for tracked stock of $quantity", async ({ quantity, label }) => {
+    wix.isConfigured.mockReturnValue(true);
+    wix.findProducts.mockResolvedValue({ items: [{
+      slug: "stock-example",
+      name: "Stock Example",
+      stock: { trackInventory: true, quantity, inventoryStatus: quantity ? "IN_STOCK" : "OUT_OF_STOCK" },
+    }] });
+    const history = createMemoryHistory({ initialEntries: ["/artwork/stock-example"] });
+    const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
+    render(<RouterProvider router={router} />);
+
+    const availability = await screen.findByText("Availability");
+    expect(availability.nextElementSibling).toHaveTextContent(label);
+
+    const quantityLabel = screen.queryByText("Quantity in stock");
+    if (quantity > 1) {
+      expect(quantityLabel?.nextElementSibling).toHaveTextContent(String(quantity));
+    } else {
+      expect(quantityLabel).not.toBeInTheDocument();
+    }
+  });
+
+  it("keeps Wix description text and line breaks while compacting artwork specifications", async () => {
+    wix.isConfigured.mockReturnValue(true);
+    wix.findCollections.mockResolvedValue({ items: [], hasNext: () => false });
+    wix.findProducts.mockResolvedValue({ items: [{
+      slug: "fear-of-flowers",
+      name: "Fear of Flowers",
+      description: "<p>Original <em>Wix description</em>.</p><p>TITLE: “FEAR OF FLOWERS”<br />ARTIST: Zev R. Amore<br />MEDIUM: Acrylic on Canvas<br />CIRCA: 2019</p>",
+    }] });
+    const history = createMemoryHistory({ initialEntries: ["/artwork/fear-of-flowers"] });
+    const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByRole("heading", { name: "Fear of Flowers" })).toBeInTheDocument();
+    const copy = within(screen.getByRole("region", { name: "About this work" }));
+    expect(copy.getByText("Wix description").tagName).toBe("EM");
+    const details = copy.getByText(/ARTIST: Zev R. Amore/);
+    expect(details).toHaveAttribute("data-artwork-detail");
+    expect(details.querySelectorAll("br")).toHaveLength(3);
+    expect(details).toHaveTextContent("CIRCA: 2019");
+
+    wix.findProducts.mockResolvedValue({ items: [{
+      slug: "another-painting",
+      name: "Another Painting",
+      description: "<div><p>First paragraph.</p><p>Second paragraph.</p><p>TITLE: Another Painting</p><p>&nbsp;<br></p><p>MEDIUM: Oil</p><p>SIGNED AND DATED BY THE ARTIST</p></div>",
+    }] });
+    await act(() => router.navigate({ to: "/artwork/$slug", params: { slug: "another-painting" } }));
+    const otherCopy = within(screen.getByRole("region", { name: "About this work" }));
+    expect(otherCopy.getByText("Second paragraph.")).not.toHaveAttribute("data-artwork-detail");
+    const title = otherCopy.getByText("TITLE: Another Painting");
+    const medium = otherCopy.getByText("MEDIUM: Oil");
+    expect(title.nextElementSibling).toBe(medium);
+    expect(medium).toHaveAttribute("data-artwork-detail");
+    expect(otherCopy.getByText("SIGNED AND DATED BY THE ARTIST")).toHaveAttribute("data-artwork-detail");
   });
 
   it.each([

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Play } from "lucide-react";
 import { ArtworkLightbox } from "@/components/ArtworkImagePreview";
+import { ArtworkVideoLightbox } from "@/components/ArtworkVideoLightbox";
 import type { ArtworkMedia } from "@/data/catalog";
 
 const mediaClassName = "absolute inset-0 h-full w-full object-contain";
@@ -54,7 +55,7 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
               style={{ aspectRatio: item.kind === "video" ? "16 / 9" : `${item.width ?? 4} / ${item.height ?? 5}` }}
             >
               {item.kind === "video" ? (
-                <video src={item.src} poster={item.poster} aria-label={item.alt} controls playsInline preload="none" className={mediaClassName} />
+                <ArtworkVideoLightbox video={item} />
               ) : (
                 <ArtworkLightbox image={item} title={item.name || item.alt}>
                   <button

@@ -8,6 +8,16 @@ type Props = {
 
 type Attribute = { label: string; value: string | number | undefined };
 
+function stockAttributes({ stockLabel, stockQuantity }: Pick<Props["details"], "stockLabel" | "stockQuantity">): Attribute[] {
+  const hasMultiple = stockQuantity != null && stockQuantity > 1;
+  const availability = stockQuantity === 1 ? "One of One" : hasMultiple ? "In stock" : stockLabel;
+
+  return [
+    { label: "Availability", value: availability },
+    { label: "Quantity in stock", value: hasMultiple ? stockQuantity : undefined },
+  ];
+}
+
 function DetailRows({ attributes }: { attributes: Attribute[] }) {
   const populated = attributes.filter(({ value }) => value != null && value !== "");
   if (populated.length === 0) return null;
@@ -33,8 +43,7 @@ export function WixArtworkDetails({ details, categories }: Props) {
     { label: "Package dimensions", value: details.packageDimensions },
     { label: "Weight", value: details.weight },
     { label: "Net quantity", value: details.unitQuantity },
-    { label: "Availability", value: details.stockLabel },
-    { label: "Quantity in stock", value: details.stockQuantity },
+    ...stockAttributes(details),
   ];
   const hasAttributes = attributes.some(({ value }) => value != null && value !== "");
 
@@ -80,8 +89,7 @@ export function WixArtworkDetails({ details, categories }: Props) {
                   { label: "Dimensions", value: variant.dimensions },
                   { label: "Package dimensions", value: variant.packageDimensions },
                   { label: "Weight", value: variant.weight },
-                  { label: "Availability", value: variant.stockLabel },
-                  { label: "Quantity in stock", value: variant.stockQuantity },
+                  ...stockAttributes(variant),
                 ]} /></div>
               </li>
             ))}

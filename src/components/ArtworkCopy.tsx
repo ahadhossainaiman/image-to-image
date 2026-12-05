@@ -2,6 +2,7 @@ import { createElement, Fragment, useId, useLayoutEffect, useRef, useState, type
 
 const copyTags = new Set(["p", "div", "ul", "ol", "li", "blockquote"]);
 const ignoredTags = new Set(["script", "style", "template", "iframe", "svg", "object", "noscript"]);
+const artworkDetail = /^(?:(?:title|lot(?: number)?|item (?:number|no\.?|code)|sku|reference|artist|medium|materials?|dimensions?|size|circa|date|year|edition|price)\s*:|signed(?:\s+and\s+dated)?\s+by\b|(?:[$£€]|(?:USD|GBP|EUR)\s+)\s*\d)/i;
 
 function copyNode(node: Node, key: number, budget?: { remaining: number }): ReactNode {
   if (budget?.remaining === 0) return null;
@@ -17,6 +18,11 @@ function copyNode(node: Node, key: number, budget?: { remaining: number }): Reac
 
   const tag = node.localName;
   if (ignoredTags.has(tag)) return null;
+  const isParagraph = tag === "p" || tag === "div";
+  const text = node.textContent?.trim() ?? "";
+  if (isParagraph && !text) return null;
+  const isDetail = isParagraph && artworkDetail.test(text)
+    && !node.querySelector("p, div, ul, ol, blockquote, h1, h2, h3, h4, h5, h6");
   let children: ReactNode = Array.from(node.childNodes, (child, index) => copyNode(child, index, budget));
   if (tag === "b" || tag === "strong" || node.style.fontWeight === "bold" || Number(node.style.fontWeight) >= 600) {
     children = <strong>{children}</strong>;
@@ -38,7 +44,7 @@ function copyNode(node: Node, key: number, budget?: { remaining: number }): Reac
   }
   if (/^h[1-6]$/.test(tag)) return <h3 key={key} className="font-sans text-base font-semibold">{children}</h3>;
   if (tag === "br") return <br key={key} />;
-  if (copyTags.has(tag)) return createElement(tag, { key }, children);
+  if (copyTags.has(tag)) return createElement(tag, { key, "data-artwork-detail": isDetail ? "" : undefined }, children);
   return <Fragment key={key}>{children}</Fragment>;
 }
 
@@ -56,8 +62,10 @@ export function ArtworkCopy({ text, html, limit }: ArtworkCopyProps & { limit?: 
   }
 
   return (
-    <div className="mt-2 max-w-prose space-y-3 text-sm leading-relaxed text-foreground/85 [overflow-wrap:anywhere]
-      md:leading-7 [&_p+p]:mt-3 [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-5 [&_ul]:ps-5
+    <div className="mt-2 max-w-prose text-sm leading-relaxed text-foreground/85 [overflow-wrap:anywhere]
+      md:leading-7 [&_:is(p,div,ul,ol,blockquote,h3)+:is(p,div,ul,ol,blockquote,h3)]:mt-3
+      [&_[data-artwork-detail]]:leading-5 [&_[data-artwork-detail]+[data-artwork-detail]]:mt-0
+      [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-5 [&_ul]:ps-5
       [&_blockquote]:border-s-2 [&_blockquote]:border-primary/40 [&_blockquote]:ps-3">
       {content}
     </div>

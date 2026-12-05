@@ -24,7 +24,9 @@ function Brand({ header = false, logoClassName }: { header?: boolean; logoClassN
         height={1000}
         className={
           logoClassName ??
-          (header ? "aspect-[4.25] h-auto w-44 object-cover sm:w-56" : "h-auto w-30 sm:w-38")
+          (header
+            ? "aspect-[4.25] h-auto w-36 max-w-full object-cover min-[375px]:w-40 min-[480px]:w-44 sm:w-56"
+            : "h-auto w-30 sm:w-38")
         }
       />
     </Link>
