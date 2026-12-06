@@ -44,12 +44,15 @@ function Shop() {
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pt-8 pb-4 sm:px-10 md:pt-16 md:pb-16 lg:pt-24">
-      <header className="grid gap-3 border-b border-border pb-5 md:gap-8 md:pb-12 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
+      <header className="grid gap-3 border-b border-border pb-5 md:gap-8 md:pb-12 xl:grid-cols-[minmax(0,1fr)_max-content] xl:items-end">
         <div>
           <p className="eyebrow text-[14px]">The gallery</p>
-          <h1 className="mt-3 max-w-4xl text-[clamp(2.5rem,9vw,3.75rem)] md:mt-5 leading-[.95] sm:text-7xl lg:text-8xl">Singular works,<br /><em className="text-accent">quietly extraordinary.</em></h1>
+          <h1 className="mt-3 max-w-4xl text-[clamp(2.5rem,9vw,3.75rem)] leading-[.95] sm:text-7xl md:mt-5 lg:text-8xl xl:text-[clamp(4.5rem,6vw,6rem)]">Singular works,<br /><em className="text-accent">quietly extraordinary.</em></h1>
         </div>
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground md:leading-7 lg:justify-self-end">Each piece is made once, by hand. Enter a collection to discover its textures, details and story.</p>
+        <p className="text-sm leading-relaxed text-muted-foreground md:leading-7">
+          <span className="block">Explore every exquisite collection. You will find magic in every unique piece.</span>
+          <span className="block">DISCOVER THE BEAUTY WITHIN™</span>
+        </p>
       </header>
 
       <section className="glass-panel mt-4 p-3 sm:p-6 md:mt-10" aria-label="Gallery filters">
