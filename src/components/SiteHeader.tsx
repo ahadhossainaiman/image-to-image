@@ -18,14 +18,14 @@ function Brand({ header = false, logoClassName }: { header?: boolean; logoClassN
   return (
     <Link to="/" className="block w-fit min-w-0 max-w-full" aria-label="Thy House Of Art home">
       <img
-        src={header ? "/header_logo.png" : "/Thy_House_Of_Art_Logo.png"}
+        src={header ? "/header_logo.svg" : "/Thy_House_Of_Art_Logo.png"}
         alt="Thy House Of Art"
-        width={header ? 6000 : 2000}
-        height={1000}
+        width={2000}
+        height={header ? 500 : 1000}
         className={
           logoClassName ??
           (header
-            ? "aspect-[4.25] h-auto w-36 max-w-full object-cover min-[375px]:w-40 min-[480px]:w-44 sm:w-56"
+            ? "h-auto w-44 max-w-full min-[375px]:w-52 min-[480px]:w-60 sm:w-72 lg:w-64 xl:w-76"
             : "h-auto w-30 sm:w-38")
         }
       />
