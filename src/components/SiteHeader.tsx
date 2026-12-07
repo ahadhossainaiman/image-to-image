@@ -149,8 +149,11 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1600px] px-4 py-7 sm:px-10 md:py-16 lg:px-8 lg:py-20">
         <div className="grid gap-6 md:gap-12 lg:grid-cols-[1.1fr_.7fr_1.2fr] lg:gap-20">
           <div>
-            <Brand logoClassName="h-auto w-52 sm:w-60" />
-            <p className="mt-3 max-w-sm text-sm leading-relaxed md:mt-6 md:leading-7 text-muted-foreground">Collectors find great value in art that moves them. They see the world differently and seek art that stirs their emotions and captivates their souls. With that, they discover that everything created with love, talent and intention holds a little magic.</p>
+            <div className="w-fit max-w-full text-center">
+              <Brand logoClassName="h-auto w-52 max-w-full sm:w-60" />
+              <p className="mt-1 text-xs text-foreground">DISCOVER THE BEAUTY WITHIN™</p>
+            </div>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed md:mt-6 md:leading-7 text-muted-foreground">Collectors are lovers of art. They find extraordinary value in art that speaks to them. They look upon the world through a different lens, seeking out finds that stir their emotions, awaken their imagination, and captivate their soul They possess the rare ability to recognize that the true beauty of collecting lies in discovering the extraordinary beauty that surrounds them-beauty that others may neither understand nor recognize.</p>
             <div className="mt-3 flex items-center gap-2 md:mt-7 md:gap-3 text-[10px] uppercase tracking-[.17em] text-muted-foreground"><LockKeyhole className="h-3.5 w-3.5 text-primary" strokeWidth={1.2} /> A SECURE COLLECTOR'S EXPERIENCE</div>
           </div>
           <div>
