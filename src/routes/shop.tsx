@@ -5,7 +5,6 @@ import { getArtworks, getCategories } from "@/lib/wix";
 import { ArtCardGrid } from "@/components/ArtCardGrid";
 import { CatalogLoading } from "@/components/CatalogLoading";
 import { getPageHead } from "@/lib/seo";
-import { catalogPrice } from "@/lib/currency";
 
 export const Route = createFileRoute("/shop")({
   pendingComponent: () => <CatalogLoading page="shop" />,
@@ -27,7 +26,6 @@ export const Route = createFileRoute("/shop")({
 function Shop() {
   const { artworks, categories } = Route.useLoaderData();
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
-  const [availability, setAvailability] = useState("all");
   const selectedCategory = categories.find((category) => category.slug === categorySlug);
   const filtered = useMemo(() => artworks.filter((artwork) => {
     if (!artwork.published) return false;
@@ -37,10 +35,8 @@ function Shop() {
         : artwork.category === selectedCategory.slug;
       if (!belongsToCollection) return false;
     }
-    if (availability === "available" && artwork.availability !== "available") return false;
-    if (availability === "request" && catalogPrice(artwork)) return false;
     return true;
-  }), [artworks, selectedCategory, availability]);
+  }), [artworks, selectedCategory]);
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pt-8 pb-4 sm:px-10 md:pt-16 md:pb-16 lg:pt-24">
@@ -57,31 +53,21 @@ function Shop() {
 
       <section className="glass-panel mt-4 p-3 sm:p-6 md:mt-10" aria-label="Gallery filters">
         <div className="flex items-center gap-3 border-b border-border pb-3 md:pb-5"><SlidersHorizontal className="h-4 w-4 text-primary" strokeWidth={1.2} /><p className="text-[10px] uppercase tracking-[.2em] text-muted-foreground">Curate your view</p></div>
-        <div className="mt-3 grid gap-4 md:mt-5 md:gap-6 lg:grid-cols-[1fr_auto]">
-          <div>
-            <p className="mb-2 text-[9px] md:mb-3 uppercase tracking-[.2em] text-muted-foreground">By collection & medium</p>
-            <div className="flex flex-wrap gap-2">
-              <button className="filter-pill" data-active={!selectedCategory} aria-pressed={!selectedCategory} onClick={() => setCategorySlug(null)}>All works</button>
-              {categories.map((item) => (
-                <button
-                  key={item.slug}
-                  className="filter-pill"
-                  data-active={selectedCategory === item}
-                  aria-pressed={selectedCategory === item}
-                  onClick={() => setCategorySlug(item.slug)}
-                >
-                  {item.shortName}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="mb-2 text-[9px] md:mb-3 uppercase tracking-[.2em] text-muted-foreground">Availability</p>
-            <div className="flex flex-wrap gap-2">
-              <button className="filter-pill" data-active={availability === "all"} onClick={() => setAvailability("all")}>All</button>
-              <button className="filter-pill" data-active={availability === "available"} onClick={() => setAvailability("available")}>Available</button>
-              <button className="filter-pill" data-active={availability === "request"} onClick={() => setAvailability("request")}>Price on request</button>
-            </div>
+        <div className="mt-3 w-full md:mt-5">
+          <p className="mb-2 text-[9px] md:mb-3 uppercase tracking-[.2em] text-muted-foreground">By collection & medium</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="filter-pill" data-active={!selectedCategory} aria-pressed={!selectedCategory} onClick={() => setCategorySlug(null)}>All works</button>
+            {categories.map((item) => (
+              <button
+                key={item.slug}
+                className="filter-pill min-w-0 max-w-full wrap-anywhere"
+                data-active={selectedCategory === item}
+                aria-pressed={selectedCategory === item}
+                onClick={() => setCategorySlug(item.slug)}
+              >
+                {item.shortName}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -93,7 +79,7 @@ function Shop() {
       {filtered.length > 0 ? (
         <ArtCardGrid artworks={filtered} />
       ) : (
-        <div className="glass-panel mt-3 px-3 py-8 text-center md:mt-8 md:py-24"><p className="font-display text-3xl sm:text-4xl">No works in this view</p><button className="btn-outline-art mt-4 sm:mt-7" onClick={() => { setCategorySlug(null); setAvailability("all"); }}>Clear filters</button></div>
+        <div className="glass-panel mt-3 px-3 py-8 text-center md:mt-8 md:py-24"><p className="font-display text-3xl sm:text-4xl">No works in this view</p><button className="btn-outline-art mt-4 sm:mt-7" onClick={() => setCategorySlug(null)}>Clear filters</button></div>
       )}
     </div>
   );

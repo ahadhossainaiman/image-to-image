@@ -556,7 +556,7 @@ describe("App routing", () => {
     const categoryNames = () => (
       path === "/"
         ? within(region).getAllByRole("heading", { level: 3 })
-        : within(region).getAllByRole("button").slice(1, -3)
+        : within(region).getAllByRole("button").slice(1)
     ).map((element) => element.textContent);
 
     expect(categoryNames()).toEqual([queen.name, court.name, paint.name, body.name]);
@@ -652,6 +652,9 @@ describe("App routing", () => {
 
       const woodlandsButton = await screen.findByRole("button", { name: "The Mushroom Woodland" });
       expect(screen.queryByRole("button", { name: "Hidden collection" })).not.toBeInTheDocument();
+      const filters = within(screen.getByRole("region", { name: "Gallery filters" }));
+      expect(filters.queryByText("Availability")).not.toBeInTheDocument();
+      expect(filters.getAllByRole("button")).toHaveLength(3);
       expect(screen.getByText("Showing 3 works")).toBeInTheDocument();
 
       fireEvent.click(woodlandsButton);
@@ -662,11 +665,7 @@ describe("App routing", () => {
       expect(inquiryCard.queryByText(/280/)).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "View Queen Artwork" })).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: "Price on request" }));
-      expect(screen.queryByRole("link", { name: "View MUSH-30" })).not.toBeInTheDocument();
-      expect(screen.getByText("Showing 1 work")).toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: "All" }));
+      expect(screen.getByText("Showing 2 works")).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: kingdom.name }));
       expect(screen.getByRole("link", { name: "View MUSH-30" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "View Queen Artwork" })).toBeInTheDocument();
@@ -688,6 +687,7 @@ describe("App routing", () => {
     expect(await screen.findByText("Showing 0 works")).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
     const filters = within(screen.getByRole("region", { name: "Gallery filters" }));
-    expect(filters.getAllByRole("button")).toHaveLength(4);
+    expect(filters.getAllByRole("button")).toHaveLength(1);
+    expect(filters.getByRole("button", { name: "All works" })).toBeInTheDocument();
   });
 });
