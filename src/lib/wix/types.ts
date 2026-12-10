@@ -34,35 +34,16 @@ function productText(html?: string | null): string {
   return (template.content.textContent ?? "").trim();
 }
 
-const mediaExtension = /\.(?:jpe?g|png|webp|avif|gif|svg|bmp|apng|tiff?|heic|heif|mp4|webm|mov|m4v)$/i;
-
-function mediaName(value?: string | null): string {
-  const name = value?.trim().replace(mediaExtension, "").trim() ?? "";
-  return name.toLowerCase() === "file" || /~mv\d(?:_|$)/i.test(name) ? "" : name;
-}
-
-function mediaNameFromUrl(url?: string): string {
-  if (!url) return "";
-  try {
-    const path = new URL(url, "https://static.wixstatic.com").pathname;
-    const fileName = decodeURIComponent(path.split("/").at(-1) ?? "");
-    return mediaExtension.test(fileName) ? mediaName(fileName) : "";
-  } catch {
-    return "";
-  }
-}
-
 function mapProductMedia(item: products.MediaItem, title: string): ArtworkMedia | undefined {
   const imageUrl = item.image?.url;
   if (imageUrl) {
-    const name = mediaName(item.title) || mediaNameFromUrl(imageUrl);
     const width = item.image?.width;
     const height = item.image?.height;
     const thumbnail = formatWixImageUrl(item.thumbnail?.url);
     return {
       src: formatWixImageUrl(imageUrl),
-      alt: item.image?.altText?.trim() || name || title,
-      ...(name && { name }),
+      // Wix media titles and alt text can both contain upload filenames.
+      alt: title,
       ...(width && height && { width, height }),
       ...(thumbnail && { thumbnail }),
     };
@@ -70,9 +51,8 @@ function mapProductMedia(item: products.MediaItem, title: string): ArtworkMedia 
 
   const src = item.video?.files?.find((file) => /^https?:\/\//i.test(file.url ?? ""))?.url;
   if (!src) return undefined;
-  const name = mediaName(item.title) || mediaNameFromUrl(src);
   const poster = formatWixImageUrl(item.thumbnail?.url);
-  return { kind: "video", src, alt: name || title, ...(name && { name }), ...(poster && { poster }) };
+  return { kind: "video", src, alt: title, ...(poster && { poster }) };
 }
 
 function productDimensions(dimensions?: products.Product["productDimensions"]): string {

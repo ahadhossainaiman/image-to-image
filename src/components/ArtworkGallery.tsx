@@ -55,12 +55,12 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
               style={{ aspectRatio: item.kind === "video" ? "16 / 9" : `${item.width ?? 4} / ${item.height ?? 5}` }}
             >
               {item.kind === "video" ? (
-                <ArtworkVideoLightbox video={item} />
+                <ArtworkVideoLightbox video={item} title={`Video ${index + 1}`} />
               ) : (
-                <ArtworkLightbox image={item} title={item.name || item.alt}>
+                <ArtworkLightbox image={item} title={`Image ${index + 1}`}>
                   <button
                     type="button"
-                    aria-label={`View full image: ${item.name || item.alt}`}
+                    aria-label={`View full image ${index + 1}`}
                     className="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                   >
                     <img
@@ -79,11 +79,6 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
                 </ArtworkLightbox>
               )}
             </div>
-            {item.name && (
-              <figcaption className="break-words px-2 pt-2 text-center text-xs leading-5 text-muted-foreground md:pb-2 md:pt-4 md:text-left">
-                {item.name}
-              </figcaption>
-            )}
           </figure>
         ))}
       </div>
@@ -101,7 +96,7 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
                 <button
                   key={item.src}
                   type="button"
-                  aria-label={`Show ${item.name || item.alt} (item ${index + 1})`}
+                  aria-label={`Show ${item.kind === "video" ? "video" : "image"} ${index + 1}`}
                   aria-current={activeIndex === index}
                   onClick={() => scrollToMedia(index)}
                   className="relative grid size-13 shrink-0 cursor-pointer place-items-center rounded-md border border-border bg-secondary p-0.5 transition-colors hover:border-primary/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=true]:border-primary aria-[current=true]:bg-primary/20"

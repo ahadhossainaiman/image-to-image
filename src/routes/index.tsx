@@ -163,7 +163,7 @@ function Index() {
                     <div className="@container min-w-0 flex-1">
                       <h3 className="truncate text-[clamp(.75rem,8cqw,1.875rem)] leading-tight">{category.shortName}</h3>
                     </div>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-background/25 backdrop-blur-md transition-colors group-hover:bg-primary group-hover:text-primary-foreground xl:h-10 xl:w-10"><ArrowUpRight className="h-4 w-4" strokeWidth={1.1} /></span>
+                    <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-background/25 backdrop-blur-md transition-colors group-hover:bg-primary group-hover:text-primary-foreground lg:flex xl:h-10 xl:w-10"><ArrowUpRight className="h-4 w-4" strokeWidth={1.1} /></span>
                   </div>
                 </div>
               </div>
@@ -213,7 +213,7 @@ function Index() {
           </p>
           <div className="mt-8 flex justify-center sm:mt-10">
             <Link to="/shop" preload="intent" className="btn-art justify-center text-[13px]">
-              View all works <ArrowUpRight className="h-4 w-4" />
+              View all works <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 lg:block" />
             </Link>
           </div>
           <CertificateStatement className="mx-auto mt-4 w-fit max-w-lg text-left sm:mt-6" />

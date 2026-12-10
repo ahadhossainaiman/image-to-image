@@ -14,6 +14,46 @@ type WixCategoryPage = {
   pagingMetadata?: { cursors?: { next?: string } };
 };
 
+type WixCategoryItemsPage = {
+  items?: { catalogItemId: string }[];
+  pagingMetadata?: { cursors?: { next?: string } };
+};
+
+export async function getCategoryProductOrder(collectionId: string): Promise<string[] | null> {
+  if (!isWixConfigured()) return null;
+
+  const ids: string[] = [];
+  const url = `https://www.wixapis.com/categories/v1/categories/${encodeURIComponent(collectionId)}/list-items`;
+  try {
+    let cursor: string | undefined;
+    do {
+      const response = await wixClient.fetchWithAuth(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          treeReference: { appNamespace: "@wix/stores" },
+          useCategoryArrangement: true,
+          cursorPaging: cursor ? { cursor } : { limit: 100 },
+        }),
+      });
+      if (!response.ok) throw new Error(`Wix Categories returned HTTP ${response.status}`);
+      const page: WixCategoryItemsPage = await response.json();
+      for (const item of page.items ?? []) ids.push(item.catalogItemId);
+      cursor = page.pagingMetadata?.cursors?.next;
+    } while (cursor);
+    return ids;
+  } catch (error) {
+    console.warn(`Wix Headless: Failed to read product order for category '${collectionId}':`, error);
+    return null;
+  }
+}
+
+export function orderArtworksByProductIds(artworks: Artwork[], productIds: readonly string[]): Artwork[] {
+  const positions = new Map(productIds.map((id, index) => [id, index]));
+  const position = (artwork: Artwork) => positions.get(artwork.wixProductId ?? "") ?? Number.MAX_SAFE_INTEGER;
+  return [...artworks].sort((a, b) => position(a) - position(b));
+}
+
 async function getCategoryDisplayOrder(): Promise<Map<string, number>> {
   const positions = new Map<string, WixCategoryPosition>();
   try {
@@ -239,12 +279,12 @@ export async function getCategoryBySlugOrId(slugOrId: string): Promise<Category 
 export async function getArtworksByCategory(category: Category): Promise<Artwork[]> {
   if (category.wixCollectionId && isWixConfigured()) {
     try {
-      const prodResponse = await wixClient.products
-        .queryProducts()
-        .hasSome("collectionIds", [category.wixCollectionId])
-        .limit(100)
-        .find();
-      const artworks = (await collectQueryItems(prodResponse)).filter(Boolean).map(mapWixProductToArtwork).filter((a) => a.published);
+      const [items, productIds] = await Promise.all([
+        wixClient.products.queryProducts().hasSome("collectionIds", [category.wixCollectionId]).limit(100).find().then(collectQueryItems),
+        getCategoryProductOrder(category.wixCollectionId),
+      ]);
+      const artworks = items.filter(Boolean).map(mapWixProductToArtwork).filter((a) => a.published);
+      if (productIds?.length) return orderArtworksByProductIds(artworks, productIds);
       return category.slug === "the-mushroom-woodlands-1" ? orderMushroomArtworks(artworks) : artworks;
     } catch (error) {
       console.warn(`Wix Headless: Error fetching artworks for category '${category.slug}':`, error);

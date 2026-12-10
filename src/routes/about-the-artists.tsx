@@ -243,14 +243,14 @@ function AboutTheArtists() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:mt-8 md:gap-10">
             <Link to="/shop" className="btn-art text-[13px]">
               Explore the collection{" "}
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.2} />
+              <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 lg:block" strokeWidth={1.2} />
             </Link>
             <Link
               to="/atelier-story"
               className="flex items-center gap-3 border-b border-primary/40 py-2 text-[13px] uppercase tracking-[.16em] text-primary transition-colors hover:text-accent"
             >
               Our atelier story{" "}
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.2} />
+              <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 lg:block" strokeWidth={1.2} />
             </Link>
           </div>
         </div>

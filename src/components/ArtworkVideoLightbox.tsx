@@ -14,10 +14,9 @@ function formatTime(seconds: number) {
   return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
-export function ArtworkVideoLightbox({ video }: { video: Video }) {
+export function ArtworkVideoLightbox({ video, title }: { video: Video; title: string }) {
   const [open, setOpen] = useState(false);
   const previewRef = useRef<HTMLVideoElement>(null);
-  const title = video.name || video.alt;
 
   useEffect(() => {
     const preview = previewRef.current;

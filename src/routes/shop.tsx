@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { getArtworks, getCategories } from "@/lib/wix";
+import { getArtworks, getCategories, getCategoryProductOrder, orderArtworksByProductIds } from "@/lib/wix";
 import { ArtCardGrid } from "@/components/ArtCardGrid";
 import { CatalogLoading } from "@/components/CatalogLoading";
 import { getPageHead } from "@/lib/seo";
@@ -17,16 +17,24 @@ export const Route = createFileRoute("/shop")({
       getArtworks(),
       getCategories(),
     ]);
-    return { artworks, categories };
+    const populatedCollectionIds = new Set(artworks.flatMap((artwork) => artwork.wixCollectionIds ?? []));
+    const productOrders = Object.fromEntries(await Promise.all(categories.flatMap(({ wixCollectionId }) =>
+      wixCollectionId && populatedCollectionIds.has(wixCollectionId)
+        ? [getCategoryProductOrder(wixCollectionId).then((ids) => [wixCollectionId, ids] as const)]
+        : [],
+    )));
+    return { artworks, categories, productOrders };
   },
   head: () => getPageHead("/shop"),
   component: Shop,
 });
 
 function Shop() {
-  const { artworks, categories } = Route.useLoaderData();
+  const { artworks, categories, productOrders } = Route.useLoaderData();
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const selectedCategory = categories.find((category) => category.slug === categorySlug);
+  const collectionId = selectedCategory?.wixCollectionId;
+  const productIds = collectionId ? productOrders[collectionId] : undefined;
   const filtered = useMemo(() => artworks.filter((artwork) => {
     if (!artwork.published) return false;
     if (selectedCategory) {
@@ -37,6 +45,7 @@ function Shop() {
     }
     return true;
   }), [artworks, selectedCategory]);
+  const ordered = useMemo(() => productIds?.length ? orderArtworksByProductIds(filtered, productIds) : filtered, [filtered, productIds]);
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pt-8 pb-4 sm:px-10 md:pt-16 md:pb-16 lg:pt-24">
@@ -76,8 +85,8 @@ function Shop() {
         <p className="text-xs text-muted-foreground" aria-live="polite">Showing {filtered.length} {filtered.length === 1 ? "work" : "works"}</p>
         <p className="hidden text-[9px] uppercase tracking-[.2em] text-primary sm:block">Every artwork is one of one</p>
       </div>
-      {filtered.length > 0 ? (
-        <ArtCardGrid artworks={filtered} />
+      {ordered.length > 0 ? (
+        <ArtCardGrid artworks={ordered} />
       ) : (
         <div className="glass-panel mt-3 px-3 py-8 text-center md:mt-8 md:py-24"><p className="font-display text-3xl sm:text-4xl">No works in this view</p><button className="btn-outline-art mt-4 sm:mt-7" onClick={() => setCategorySlug(null)}>Clear filters</button></div>
       )}
