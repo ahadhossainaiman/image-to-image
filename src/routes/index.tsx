@@ -178,7 +178,7 @@ function Index() {
           <div className="@container relative aspect-[4/3] overflow-hidden md:min-h-[430px] lg:aspect-auto lg:min-h-[650px]">
             <img src="/Made_Slowly_Felt_forever.png" alt="A needle stitching silver fabric on a blue handmade fairy" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
             <div className="absolute inset-0 bg-gradient-to-t from-background/65 via-transparent to-transparent" />
-            <p className="absolute inset-x-4 bottom-4 font-display text-[clamp(.625rem,4.2cqw,1.5rem)] italic whitespace-nowrap sm:inset-x-7 sm:bottom-7">“The smallest stitch can hold an entire world.”</p>
+            <p className="absolute inset-x-4 bottom-4 font-display text-[clamp(.625rem,4.2cqw,1.5rem)] italic whitespace-nowrap sm:inset-x-7 sm:bottom-7">“The smallest stitch can hold the entire world together.”</p>
           </div>
           <div className="flex flex-col justify-center p-5 sm:p-10 md:p-14 lg:p-20">
             <p className="eyebrow text-[14px]">Our artistic philosophy</p>
