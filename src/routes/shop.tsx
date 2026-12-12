@@ -45,7 +45,16 @@ function Shop() {
     }
     return true;
   }), [artworks, selectedCategory]);
-  const ordered = useMemo(() => productIds?.length ? orderArtworksByProductIds(filtered, productIds) : filtered, [filtered, productIds]);
+  const ordered = useMemo(() => {
+    if (selectedCategory) {
+      return productIds?.length ? orderArtworksByProductIds(filtered, productIds) : filtered;
+    }
+
+    const flagshipIndex = filtered.findIndex(({ title }) => /^queen maddie\s*(?:[-–—]|$)/i.test(title.trim()));
+    if (flagshipIndex <= 0) return filtered;
+
+    return [filtered[flagshipIndex], ...filtered.slice(0, flagshipIndex), ...filtered.slice(flagshipIndex + 1)];
+  }, [filtered, productIds, selectedCategory]);
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pt-8 pb-4 sm:px-10 md:pt-16 md:pb-16 lg:pt-24">

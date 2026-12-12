@@ -528,7 +528,7 @@ describe("App routing", () => {
     const collection = { _id: "queen", slug: "the-queen-collection", name: "The Queen Collection" };
     const ranchera = { _id: "ranchera", slug: "ranchera", name: "Queen Ranchera", collectionIds: [collection._id] };
     const sarah = { _id: "sarah", slug: "sarah", name: "Sarah Luna", collectionIds: [collection._id] };
-    const maddie = { _id: "maddie", slug: "maddie", name: "Queen Maddie", collectionIds: [collection._id] };
+    const maddie = { _id: "maddie", slug: "maddie", name: "Queen Maddie - The Mad Hatter", collectionIds: [collection._id] };
     const hidden = { _id: "hidden", slug: "hidden", name: "Hidden work", collectionIds: [collection._id], visible: false };
     wix.isConfigured.mockReturnValue(true);
     wix.getCollectionBySlug.mockResolvedValue({ collection });
@@ -539,22 +539,28 @@ describe("App routing", () => {
       const body = JSON.parse(init?.body as string);
       expect(body.useCategoryArrangement).toBe(true);
       return body.cursorPaging.cursor === "next"
-        ? Response.json({ items: [sarah, ranchera].map(({ _id }) => ({ catalogItemId: _id })) })
-        : Response.json({ items: [maddie, hidden].map(({ _id }) => ({ catalogItemId: _id })), pagingMetadata: { cursors: { next: "next" } } });
+        ? Response.json({ items: [maddie, ranchera].map(({ _id }) => ({ catalogItemId: _id })) })
+        : Response.json({ items: [sarah, hidden].map(({ _id }) => ({ catalogItemId: _id })), pagingMetadata: { cursors: { next: "next" } } });
     });
 
     const history = createMemoryHistory({ initialEntries: [path] });
     const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
     render(<RouterProvider router={router} />);
     const orderRequests = () => wix.fetchWithAuth.mock.calls.filter(([url]) => String(url).endsWith("/list-items"));
-    await screen.findByRole("link", { name: "View Queen Maddie" });
+    const artworkLinks = () => screen.getAllByRole("link", { name: /^View / }).map((link) => link.getAttribute("href"));
+    const allWorksOrder = ["/artwork/maddie", "/artwork/ranchera", "/artwork/sarah"];
+    await screen.findByRole("link", { name: `View ${maddie.name}` });
     expect(orderRequests()).toHaveLength(2);
     if (path === "/shop") {
+      expect(artworkLinks()).toEqual(allWorksOrder);
       fireEvent.click(screen.getByRole("button", { name: collection.name }));
       expect(screen.queryByText(/Loading collection/)).not.toBeInTheDocument();
     }
-    const links = screen.getAllByRole("link", { name: /^View / });
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/artwork/maddie", "/artwork/sarah", "/artwork/ranchera"]);
+    expect(artworkLinks()).toEqual(["/artwork/sarah", "/artwork/maddie", "/artwork/ranchera"]);
+    if (path === "/shop") {
+      fireEvent.click(screen.getByRole("button", { name: "All works" }));
+      expect(artworkLinks()).toEqual(allWorksOrder);
+    }
     expect(orderRequests()).toHaveLength(2);
   });
 
