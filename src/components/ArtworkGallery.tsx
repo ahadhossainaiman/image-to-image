@@ -72,7 +72,7 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
                       draggable={false}
                       className={mediaClassName}
                     />
-                    <span className="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-background/85 text-foreground">
+                    <span className="absolute bottom-2 right-2 hidden size-8 place-items-center rounded-full bg-background/85 text-foreground lg:pointer-fine:grid">
                       <Maximize2 className="size-4" aria-hidden="true" />
                     </span>
                   </button>
@@ -88,7 +88,7 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
           <p className="text-xs font-medium text-foreground">{mediaCount}</p>
           <div
             ref={thumbnailsRef}
-            className="relative mt-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative mt-1 flex gap-2 overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {items.map((item, index) => {
               const thumbnail = item.kind === "video" ? item.poster : item.thumbnail || item.src;
@@ -99,7 +99,7 @@ export function ArtworkGallery({ items }: { items: ArtworkMedia[] }) {
                   aria-label={`Show ${item.kind === "video" ? "video" : "image"} ${index + 1}`}
                   aria-current={activeIndex === index}
                   onClick={() => scrollToMedia(index)}
-                  className="relative grid size-13 shrink-0 cursor-pointer place-items-center rounded-md border border-border bg-secondary p-0.5 transition-colors hover:border-primary/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=true]:border-primary aria-[current=true]:bg-primary/20"
+                  className="relative flex size-13 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-border bg-secondary p-0.5 transition-colors hover:border-primary/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=true]:border-primary aria-[current=true]:bg-primary/20"
                 >
                   {thumbnail && <img src={thumbnail} alt="" loading="lazy" decoding="async" className="size-full rounded object-cover" />}
                   {item.kind === "video" && (
