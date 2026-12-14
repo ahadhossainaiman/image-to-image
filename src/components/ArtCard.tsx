@@ -5,7 +5,7 @@ import type { Artwork } from "@/data/catalog";
 import { formatPrice } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
-export function ArtCard({ a, className, priority = false }: { a: Artwork; className?: string; priority?: boolean }) {
+export function ArtCard({ a, className, collectionSlug, priority = false }: { a: Artwork; className?: string; collectionSlug?: string | undefined; priority?: boolean }) {
   const price = formatPrice(a);
   const cover = a.images[0];
   const preview = a.images.find((image) => image.src && image.src !== cover?.src);
@@ -13,7 +13,7 @@ export function ArtCard({ a, className, priority = false }: { a: Artwork; classN
 
   return (
     <article className={cn("min-w-0", className)}>
-      <Link to="/artwork/$slug" params={{ slug: a.slug }} preload="intent" className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label={`View ${a.title}`}>
+      <Link to="/artwork/$slug" params={{ slug: a.slug }} search={{ collection: collectionSlug }} preload="intent" className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label={`View ${a.title}`}>
         {cover?.src ? (
           <div className="art-frame glass-panel aspect-[4/5] w-full p-2 sm:p-3">
             <span className="relative block size-full overflow-hidden">

@@ -13,6 +13,9 @@ import { CatalogLoading } from "@/components/CatalogLoading";
 import { catalogCanonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/artwork/$slug")({
+  validateSearch: ({ collection }: Record<string, unknown>): { collection?: string | undefined } => ({
+    collection: typeof collection === "string" ? collection : undefined,
+  }),
   pendingComponent: () => <CatalogLoading page="artwork" />,
   pendingMs: 160,
   pendingMinMs: 180,
@@ -104,6 +107,8 @@ function AcquisitionButton({ artwork, compact = false }: { artwork: Artwork; com
 function ArtworkPage() {
   const { artwork, categories } = Route.useLoaderData();
   const category = categories[0];
+  const { collection } = Route.useSearch();
+  const returnCategory = collection ? categories.find(({ slug }) => slug === collection) : category;
   const details = artwork.wixDetails;
   const price = formatPrice(artwork);
   const gallery = details?.gallery ?? artwork.images;
@@ -146,13 +151,12 @@ function ArtworkPage() {
     <div className="pb-24 md:pb-0">
       <div className="mx-auto max-w-[1600px] px-4 pt-7 sm:px-8 md:pt-10">
         <Link
-          {...(category
-            ? { to: "/collections/$slug", params: { slug: category.slug } } as const
-            : { to: "/shop" } as const)}
+          to="/shop"
+          search={{ collection: collection ?? returnCategory?.slug }}
           preload="intent"
           className="flex w-fit items-center gap-2 text-[10px] uppercase tracking-[.16em] text-muted-foreground hover:text-accent"
         >
-          <ArrowLeft className="h-4 w-4" /> {category?.shortName ?? "The gallery"}
+          <ArrowLeft className="h-4 w-4" /> {returnCategory?.shortName ?? "Back to shop"}
         </Link>
       </div>
       <div className={`mx-auto mt-4 grid max-w-[1600px] items-start gap-5 px-4 sm:px-8 md:mt-6 ${gallery.length > 0

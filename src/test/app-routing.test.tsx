@@ -101,9 +101,10 @@ describe("App routing", () => {
   });
 
   it("links Atelier to the full catalog without fetching product cards for the homepage", async () => {
+    const collection = { _id: "queen", slug: "the-queen-collection", name: "The Queen Collection" };
     wix.isConfigured.mockReturnValue(true);
-    wix.findCollections.mockResolvedValue({ items: [], hasNext: () => false });
-    wix.findProducts.mockClear().mockResolvedValue({ items: [{ slug: "gallery-work", name: "Gallery Work" }], hasNext: () => false });
+    wix.findCollections.mockResolvedValue({ items: [collection], hasNext: () => false });
+    wix.findProducts.mockClear().mockResolvedValue({ items: [{ slug: "gallery-work", name: "Gallery Work", collectionIds: [collection._id] }], hasNext: () => false });
 
     try {
       const history = createMemoryHistory({ initialEntries: ["/"] });
@@ -204,13 +205,14 @@ describe("App routing", () => {
     expect(router.state.matches.at(-1)?.routeId).toBe("/about-the-artists");
   });
 
-  it("links back to the Wix collection slug and redirects old collection ID URLs", async () => {
+  it("links back to the artwork's collection in the shop and redirects old collection ID URLs", async () => {
     const collection = {
       _id: "e738e81b-f55f-4be8-913d-afad868a2d15",
       slug: "the-mushroom-woodlands-1",
       name: "The Mushroom Woodlands",
     };
     wix.isConfigured.mockReturnValue(true);
+    wix.findCollections.mockResolvedValue({ items: [collection], hasNext: () => false });
     wix.getCollection.mockResolvedValue(collection);
     wix.getCollectionBySlug.mockClear().mockResolvedValue({ collection });
     wix.findProducts.mockResolvedValue({
@@ -225,11 +227,10 @@ describe("App routing", () => {
       render(<RouterProvider router={router} />);
 
       const backLink = await screen.findByRole("link", { name: "The Mushroom Woodland" });
-      expect(backLink).toHaveAttribute("href", collectionPath);
+      expect(backLink).toHaveAttribute("href", `/shop?collection=${collection.slug}`);
       fireEvent.click(backLink);
-      await screen.findByRole("heading", { name: "The Mushroom Woodland" });
-      expect(history.location.pathname).toBe(collectionPath);
-      expect(wix.getCollectionBySlug).toHaveBeenCalledTimes(1);
+      expect(await screen.findByRole("button", { name: "The Mushroom Woodland" })).toHaveAttribute("aria-pressed", "true");
+      expect(history.location.href).toBe(`/shop?collection=${collection.slug}`);
       const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
       expect(navigation.getByRole("link", { name: "Collections" })).toHaveAttribute("aria-current", "page");
       fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
@@ -261,14 +262,14 @@ describe("App routing", () => {
         { slug: "mush-100", name: "MUSH-100" },
         { slug: "mush-40", name: "MUSH-40" },
         { slug: "mush-30", name: "The Bordeaux Countryside" },
-      ],
+      ].map((item) => ({ ...item, collectionIds: [collection._id] })),
       hasNext: () => false,
     });
     const history = createMemoryHistory({ initialEntries: [path] });
     const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
     render(<RouterProvider router={router} />);
     const links = await screen.findAllByRole("link", { name: /^View / });
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+    expect(links.map((link) => link.getAttribute("href")?.split("?")[0])).toEqual([
       "/artwork/mush-30", "/artwork/queen", "/artwork/mush-40", "/artwork/mush-100", "/artwork/mush-120",
     ]);
   });
@@ -547,20 +548,14 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
     render(<RouterProvider router={router} />);
     const orderRequests = () => wix.fetchWithAuth.mock.calls.filter(([url]) => String(url).endsWith("/list-items"));
-    const artworkLinks = () => screen.getAllByRole("link", { name: /^View / }).map((link) => link.getAttribute("href"));
-    const allWorksOrder = ["/artwork/maddie", "/artwork/ranchera", "/artwork/sarah"];
+    const artworkLinks = () => screen.getAllByRole("link", { name: /^View / }).map((link) => link.getAttribute("href")?.split("?")[0]);
     await screen.findByRole("link", { name: `View ${maddie.name}` });
     expect(orderRequests()).toHaveLength(2);
     if (path === "/shop") {
-      expect(artworkLinks()).toEqual(allWorksOrder);
-      fireEvent.click(screen.getByRole("button", { name: collection.name }));
-      expect(screen.queryByText(/Loading collection/)).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: collection.name })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("button", { name: "All works" })).not.toBeInTheDocument();
     }
     expect(artworkLinks()).toEqual(["/artwork/sarah", "/artwork/maddie", "/artwork/ranchera"]);
-    if (path === "/shop") {
-      fireEvent.click(screen.getByRole("button", { name: "All works" }));
-      expect(artworkLinks()).toEqual(allWorksOrder);
-    }
     expect(orderRequests()).toHaveLength(2);
   });
 
@@ -601,7 +596,7 @@ describe("App routing", () => {
     const categoryNames = () => (
       path === "/"
         ? within(region).getAllByRole("heading", { level: 3 })
-        : within(region).getAllByRole("button").slice(1)
+        : within(region).getAllByRole("button")
     ).map((element) => element.textContent);
 
     expect(categoryNames()).toEqual([queen.name, court.name, paint.name, body.name]);
@@ -625,28 +620,32 @@ describe("App routing", () => {
     }));
 
     await act(() => router.invalidate({ sync: true }));
-    expect(categoryNames()).toEqual([body.name, newCategory.name, paint.name, renamed.name]);
+    expect(categoryNames()).toEqual(path === "/shop"
+      ? [renamed.name, body.name, newCategory.name, paint.name]
+      : [body.name, newCategory.name, paint.name, renamed.name]);
   });
 
   it.each(["/shop", "/collections/the-mushroom-woodlands-1"])("loads the hover image and opens artwork details when the card image is clicked on %s", async (path) => {
-    const collection = { _id: "woodlands-id", slug: "the-mushroom-woodlands-1", name: "The Mushroom Woodland" };
+    const queen = { _id: "e738e81b-f55f-4be8-913d-afad868a2d16", slug: "the-queen-collection", name: "The Queen Collection" };
+    const collection = { _id: "e738e81b-f55f-4be8-913d-afad868a2d15", slug: "the-mushroom-woodlands-1", name: "The Mushroom Woodland" };
     const cover = "https://static.wixstatic.com/media/cover.jpg";
     const preview = "https://static.wixstatic.com/media/preview.jpg";
     wix.isConfigured.mockReturnValue(true);
-    wix.findCollections.mockResolvedValue({ items: [collection], hasNext: () => false });
+    wix.findCollections.mockResolvedValue({ items: [queen, collection], hasNext: () => false });
+    wix.getCollection.mockImplementation(async (id) => id === queen._id ? queen : collection);
     wix.getCollectionBySlug.mockResolvedValue({ collection });
     wix.findProducts.mockResolvedValue({
       items: [{
         slug: "hover-art",
         name: "Hover artwork",
-        collectionIds: [collection._id],
+        collectionIds: [queen._id, collection._id],
         media: { items: [cover, cover, preview].map((url) => ({ image: { url } })) },
       }],
       hasNext: () => false,
     });
 
     try {
-      const history = createMemoryHistory({ initialEntries: [path] });
+      const history = createMemoryHistory({ initialEntries: [path === "/shop" ? `/shop?collection=${collection.slug}` : path] });
       const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
       render(<RouterProvider router={router} />);
 
@@ -656,11 +655,21 @@ describe("App routing", () => {
       expect(hoverImage).not.toHaveClass("group-hover:opacity-100");
       fireEvent.load(hoverImage!);
       expect(hoverImage).toHaveClass("group-hover:opacity-100");
-      expect(card).toHaveAttribute("href", "/artwork/hover-art");
+      expect(card).toHaveAttribute("href", `/artwork/hover-art?collection=${collection.slug}`);
       fireEvent.click(within(card).getByRole("img"));
       expect(await screen.findByRole("heading", { name: "Hover artwork", level: 1 })).toBeInTheDocument();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(history.location.pathname).toBe("/artwork/hover-art");
+      fireEvent.click(screen.getByRole("link", { name: collection.name }));
+      expect(await screen.findByRole("button", { name: collection.name })).toHaveAttribute("aria-pressed", "true");
+      expect(history.location.href).toBe(`/shop?collection=${collection.slug}`);
+
+      if (path.startsWith("/collections/")) {
+        await act(() => router.navigate({ to: "/collections/$slug", params: { slug: collection.slug } }));
+        fireEvent.click(screen.getByRole("link", { name: "All collections" }));
+        expect(await screen.findByRole("button", { name: collection.name })).toHaveAttribute("aria-pressed", "true");
+        expect(history.location.href).toBe(`/shop?collection=${collection.slug}`);
+      }
     } finally {
       wix.isConfigured.mockReturnValue(false);
     }
@@ -699,13 +708,12 @@ describe("App routing", () => {
       expect(screen.queryByRole("button", { name: "Hidden collection" })).not.toBeInTheDocument();
       const filters = within(screen.getByRole("region", { name: "Gallery filters" }));
       expect(filters.queryByText("Availability")).not.toBeInTheDocument();
-      expect(filters.getAllByRole("button")).toHaveLength(3);
-      expect(screen.getByText("Showing 3 works")).toBeInTheDocument();
+      expect(filters.getAllByRole("button")).toHaveLength(2);
 
       fireEvent.click(woodlandsButton);
-      expect(woodlandsButton).toHaveAttribute("aria-pressed", "true");
       const pricedCard = within(await screen.findByRole("link", { name: "View MUSH-30" }));
-      const inquiryCard = within(screen.getByRole("link", { name: "View MUSH-31" }));
+      const inquiryCard = within(await screen.findByRole("link", { name: "View MUSH-31" }));
+      expect(woodlandsButton).toHaveAttribute("aria-pressed", "true");
       expect(pricedCard.getByRole("heading", { name: "MUSH-30" }).previousElementSibling).toHaveTextContent(/BDT\s*230/);
       expect(inquiryCard.queryByText(/280/)).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "View Queen Artwork" })).not.toBeInTheDocument();
@@ -715,9 +723,6 @@ describe("App routing", () => {
       expect(await screen.findByRole("link", { name: "View Queen Artwork" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "View MUSH-30" })).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "View MUSH-31" })).not.toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: "All works" }));
-      expect(screen.getByText("Showing 3 works")).toBeInTheDocument();
 
     } finally {
       wix.isConfigured.mockReturnValue(false);
@@ -732,7 +737,6 @@ describe("App routing", () => {
     expect(await screen.findByText("Showing 0 works")).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
     const filters = within(screen.getByRole("region", { name: "Gallery filters" }));
-    expect(filters.getAllByRole("button")).toHaveLength(1);
-    expect(filters.getByRole("button", { name: "All works" })).toBeInTheDocument();
+    expect(filters.queryByRole("button")).not.toBeInTheDocument();
   });
 });

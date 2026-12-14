@@ -43,7 +43,7 @@ function Collection() {
   const { category, items } = Route.useLoaderData();
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-16 sm:px-10 lg:py-24">
-      <Link to="/shop" preload="intent" className="flex w-fit items-center gap-3 text-[9px] uppercase tracking-[.2em] text-muted-foreground hover:text-accent"><ArrowLeft className="h-4 w-4" /> All collections</Link>
+      <Link to="/shop" search={{ collection: category.slug }} preload="intent" className="flex w-fit items-center gap-3 text-[9px] uppercase tracking-[.2em] text-muted-foreground hover:text-accent"><ArrowLeft className="h-4 w-4" /> All collections</Link>
       <header className="mt-12 grid gap-8 border-b border-border pb-14 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
         <div>
           <p className="eyebrow">The collection</p>
@@ -55,7 +55,7 @@ function Collection() {
         </div>
       </header>
       {items.length > 0 ? (
-        <ArtCardGrid artworks={items} />
+        <ArtCardGrid artworks={items} collectionSlug={category.slug} />
       ) : (
         <div className="glass-panel mt-16 py-24 text-center"><p className="font-display text-4xl">New works are taking shape.</p></div>
       )}
