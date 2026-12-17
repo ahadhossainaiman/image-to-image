@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Instagram, LockKeyhole, Menu, ShoppingCart, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { CartDrawer } from "@/components/CartDrawer";
+import { HeaderSearch } from "@/components/HeaderSearch";
 import { requestNewsletterSignup } from "@/lib/wix/newsletter";
 
 const nav = [
@@ -51,7 +52,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-2 px-4 sm:h-[5.5rem] sm:gap-5 sm:px-8">
         <Brand header />
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-8" aria-label="Main navigation">
           {nav.map((item) => (
             <Link
               key={item.to}
@@ -66,6 +67,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-4">
+          <HeaderSearch />
           <CartDrawer>
             <button type="button" aria-label={`Open shopping cart with ${cart.length} ${cart.length === 1 ? "item" : "items"}`} className="flex h-11 cursor-pointer items-center justify-center px-2 text-accent transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-12 sm:px-2.5">
               <span aria-hidden="true" className="relative h-8 w-8 shrink-0">

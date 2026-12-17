@@ -138,7 +138,7 @@ function orderMushroomArtworks(artworks: Artwork[]): Artwork[] {
 /**
  * Fetches all published artworks.
  */
-export async function getArtworks(): Promise<Artwork[]> {
+export async function getArtworks({ throwOnError = false } = {}): Promise<Artwork[]> {
   if (!isWixConfigured()) {
     return [];
   }
@@ -148,6 +148,7 @@ export async function getArtworks(): Promise<Artwork[]> {
     const items = await collectQueryItems(firstPage);
     return orderMushroomArtworks(items.filter(Boolean).map(mapWixProductToArtwork).filter((a) => a.published));
   } catch (error) {
+    if (throwOnError) throw error;
     console.warn("Wix Headless: Failed to query products:", error);
     return [];
   }

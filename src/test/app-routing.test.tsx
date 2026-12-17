@@ -61,6 +61,44 @@ describe("App routing", () => {
     wix.fetchWithAuth.mockReset();
   });
 
+  it("searches published artworks across catalog pages from the header and opens a result", async () => {
+    const match = { slug: "pocket-mouse", name: "Pocket Mouse", sku: "MICE-42" };
+    wix.isConfigured.mockReturnValue(true);
+    wix.findCollections.mockResolvedValue({ items: [], hasNext: () => false });
+    wix.findProducts.mockReset()
+      .mockResolvedValueOnce({
+        items: [{ slug: "private-mouse", name: "Private Mouse", sku: match.sku, visible: false }],
+        hasNext: () => true,
+        next: async () => ({ items: [match], hasNext: () => false }),
+      })
+      .mockResolvedValue({ items: [match], hasNext: () => false });
+
+    const history = createMemoryHistory({ initialEntries: ["/"] });
+    const router = createRouter({ routeTree, history, context: { queryClient: new QueryClient() } });
+    render(<RouterProvider router={router} />);
+
+    const button = await screen.findByRole("button", { name: "Search artworks" });
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    fireEvent.click(button);
+    const input = await screen.findByRole("searchbox", { name: "Search artworks" });
+    expect(input).toHaveFocus();
+    expect(wix.findProducts).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "  mice-42 " } });
+    expect(await screen.findByRole("link", { name: match.name })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Private Mouse" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 artwork found");
+
+    fireEvent.change(input, { target: { value: "unknown item" } });
+    expect(screen.getByRole("status")).toHaveTextContent("No matching artworks");
+    fireEvent.change(input, { target: { value: "mouse pocket" } });
+    const result = screen.getByRole("link", { name: match.name });
+    expect(result).toHaveAttribute("href", "/artwork/pocket-mouse");
+    fireEvent.click(result);
+    expect(await screen.findByRole("heading", { name: match.name, level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  });
+
   it.each([
     { path: "/", name: "Bespoke enquiry" },
     { path: "/", name: "Contact us" },
